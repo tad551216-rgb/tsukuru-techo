@@ -16,6 +16,8 @@
    ・かつて「控えがあれば控えを返す」作りだったせいで、
      更新しても古いページが出続けました。ここでは通信を先に試し、
      つながらないときだけ控えを返します。
+   ・サブフォルダに置いたアプリ(kakeibo-nenkin/ など)は自分のワーカーと
+     'tt-sub:' で始まる控えを持ちます。ここでは消しません。
    =========================================================== */
 
 const TT_NS  = 'tt:tsukuru-techo:';
@@ -39,6 +41,7 @@ self.addEventListener('install', e => {
    ひとつでも別の場所のものが混ざっていれば、他アプリの控えとみなして手を出さない。 */
 async function isLegacyMine(name){
   if(name.startsWith(TT_NS)) return false;
+  if(name.startsWith('tt-sub:')) return false;  /* サブフォルダのアプリ(kakeibo-nenkin/ など)の控え */
   try{
     const c = await caches.open(name);
     const reqs = await c.keys();
