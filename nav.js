@@ -83,7 +83,17 @@
   + '.ttn-sub a.cur{background:#1B2A4A;border-color:#1B2A4A;color:#fff;}'
   + '.ttn-sub .lbl{flex:none;font-size:11.5px;color:#7A7567;margin-right:2px;}'
   + '@media(max-width:760px){.ttn-groups{display:none;}.ttn-burger{display:flex;}.ttn-in{height:56px;}.ttn-brand{font-size:19px;}.ttn-sub .lbl{display:none;}.ttn-sub .ttn-in{height:auto;}}'
-  + '@media print{.ttnav{display:none!important;}}';
+  + '.ttfoot{border-top:1px solid #D8D3C4;background:#ECE9DF;clear:both;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin-top:28px;}'
+  + '.ttfoot .ttf-in{max-width:960px;margin:0 auto;padding:22px 18px 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px;}'
+  + '.ttfoot h4{margin:0 0 6px;font-size:12px;font-weight:700;color:#C2603A;letter-spacing:.12em;}'
+  + '.ttfoot a{display:block;font-size:13.5px;color:#1B2A4A;text-decoration:none;padding:3px 0;line-height:1.5;}'
+  + '.ttfoot a:hover{color:#C2603A;}'
+  + '.ttfoot a.cur{font-weight:700;}'
+  + '.ttfoot .ttf-bot{max-width:960px;margin:0 auto;padding:10px 18px 22px;border-top:1px dashed #D8D3C4;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:12px;color:#7A7567;}'
+  + '.ttfoot .ttf-bot a{display:inline;font-size:12.5px;padding:0;}'
+  + '.ttfoot .ttf-bot .c{margin-left:auto;}'
+  + '@media(max-width:620px){.ttfoot .ttf-in{grid-template-columns:1fr 1fr;}.ttfoot .ttf-bot .c{margin-left:0;width:100%;}}'
+  + '@media print{.ttnav,.ttfoot{display:none!important;}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* ---- 組み立て ---- */
@@ -113,6 +123,20 @@
     + '<nav class="ttn-groups" aria-label="サイト内">'+groups+'</nav>'
     + '<button class="ttn-burger" type="button" aria-label="メニューを開く" aria-expanded="false"><i></i><i></i><i></i></button></div>'
     + '<nav class="ttn-panel" aria-label="サイト内（スマホ）">'+panel+'</nav>' + sub;
+
+  /* ---- ページ下のメニュー（上のメニューと同じ順番） ---- */
+  var ft = document.createElement('nav');
+  ft.className = 'ttfoot'; ft.setAttribute('aria-label','サイト内（ページ下）');
+  ft.innerHTML = '<div class="ttf-in">' + MENU.map(function(g){
+      return '<div><h4>'+esc(g.g)+'</h4>' + g.items.map(function(it){ var c=it.m.test(rel); return '<a href="'+url(it.h)+'"'+(c?' class="cur" aria-current="page"':'')+'>'+esc(it.t)+'</a>'; }).join('') + '</div>';
+    }).join('') + '</div>'
+    + '<div class="ttf-bot"><a href="'+url('index.html')+'">表紙</a><a href="'+url('sitemap.html')+'">サイトマップ</a><a href="'+url('characters.html')+'">なかまたち</a>'
+    + '<span class="c">© 2026 つくる手帖 ／ GitHub Pages で公開 ／ 各アプリのデータは利用者の端末内にのみ保存されます</span></div>';
+  function placeFoot(){
+    var f = document.querySelector('body > footer, footer.site, footer.art-foot');
+    if(f && f.parentNode) f.parentNode.insertBefore(ft, f); else document.body.appendChild(ft);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', placeFoot); else placeFoot();
 
   /* ---- 動き ---- */
   function closeDrops(except){ hd.querySelectorAll('.ttn-g.open').forEach(function(g){ if(g!==except){ g.classList.remove('open'); var b=g.querySelector('button'); if(b) b.setAttribute('aria-expanded','false'); } }); }
