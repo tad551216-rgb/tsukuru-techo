@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>わが家の家計簿 手入力版｜年金見通しつき｜つくる手帖</title>
+<meta name="description" content="毎日の収支を手で書きとめる家計簿に、年金生活シミュレーションを組み込んだ手帖。家計簿の実績から老後の見通しを自動で計算します。データは端末の中だけに保存されます。">
+<meta name="theme-color" content="#2C5077">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="家計と年金">
+<style>
+:root{
+  --bg:#FFFDF7; --grid:rgba(44,80,119,.07); --ink:#2B2B2B; --sub:#6B6B6B;
+  --ai:#2C5077; --ai-l:#E6EDF4; --shu:#C9472E; --shu-l:#FBEAE6;
+  --line:#D9D3C3; --card:#FFFFFF; --ok:#2E7D4F;
+  --fs:17px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:var(--fs)}
+body{
+  margin:0; color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,rgba(255,255,255,0) 1px),linear-gradient(90deg,var(--grid) 1px,rgba(255,255,255,0) 1px);
+  background-size:20px 20px; line-height:1.6;
+  padding-bottom:calc(70px + env(safe-area-inset-bottom));
+}
+header.app{
+  position:sticky; top:0; z-index:15;
+  background:var(--ai); color:#fff; padding:10px 14px 9px;
+  padding-top:calc(10px + env(safe-area-inset-top));
+  display:flex; align-items:center; gap:10px;
+}
+.hanko{
+  flex:none; width:40px; height:40px; border:2.5px solid var(--shu); border-radius:8px;
+  color:var(--shu); background:#fff; font-weight:800; display:grid; place-items:center;
+  font-size:12px; line-height:1.05; text-align:center; transform:rotate(-6deg);
+  font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+}
+header.app h1{margin:0; font-size:1.05rem; letter-spacing:.04em; white-space:nowrap}
+header.app p{margin:0; font-size:.72rem; opacity:.85}
+main{max-width:860px; margin:0 auto; padding:12px}
+.tab{display:none} .tab.on{display:block}
+.card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 14px 10px; margin-bottom:12px; box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.card h2{margin:0 0 10px; font-size:1rem; color:var(--ai); display:flex; align-items:center; gap:8px}
+.card h2::before{content:""; width:6px; height:1.1em; background:var(--shu); border-radius:2px; flex:none}
+details.card>summary{list-style:none; cursor:pointer}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary h2::after{content:"＋"; margin-left:auto; color:var(--sub); font-weight:400}
+details.card[open]>summary h2::after{content:"－"}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px 14px}
+label.f{display:block; font-size:.85rem; color:var(--sub)}
+label.f .row{display:flex; align-items:center; gap:6px; margin-top:2px}
+input[type=number],input[type=text],input[type=date],input[type=search],select{
+  width:100%; font-size:1.05rem; padding:8px 10px; border:1px solid var(--line); border-radius:8px;
+  background:#FFFEFA; color:var(--ink); font-family:inherit; min-width:0;
+}
+input:focus,select:focus{outline:2px solid var(--ai); outline-offset:1px}
+.unit{flex:none; color:var(--sub); font-size:.85rem; min-width:2.6em; white-space:nowrap}
+.hint{font-size:.78rem; color:var(--sub); margin:6px 0 4px}
+.note{font-size:.78rem; color:var(--sub); line-height:1.7}
+.chk{display:flex; align-items:center; gap:8px; font-size:.95rem; margin:4px 0 8px}
+.chk input{width:22px; height:22px; accent-color:var(--ai); flex:none}
+.sub{border-top:1px dashed var(--line); margin-top:10px; padding-top:10px}
+button.b,label.b{font-family:inherit; font-size:.95rem; padding:9px 14px; border-radius:8px; border:1px solid var(--ai); background:#fff; color:var(--ai); cursor:pointer; display:inline-block}
+button.b.p{background:var(--ai); color:#fff}
+button.b.s{border-color:var(--shu); color:var(--shu)}
+button.b.sm{padding:5px 10px; font-size:.85rem}
+button.b.w{width:100%; padding:12px; font-size:1rem; font-weight:700}
+.btns{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0}
+
+/* タブバー */
+nav.tabbar{position:fixed; left:0; right:0; bottom:0; z-index:20; background:rgba(255,253,247,.97);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-top:1px solid var(--line);
+  display:flex; padding-bottom:env(safe-area-inset-bottom)}
+nav.tabbar button{flex:1; background:none; border:none; padding:8px 0 6px; font-size:.68rem; color:var(--sub);
+  display:flex; flex-direction:column; align-items:center; gap:1px; font-family:inherit}
+nav.tabbar button.on{color:var(--ai); font-weight:700}
+nav.tabbar .ic{font-size:1.25rem; line-height:1.1}
+nav.tabbar button.on .ic{color:var(--shu)}
+.fab{position:fixed; right:18px; bottom:calc(80px + env(safe-area-inset-bottom)); z-index:18;
+  width:58px; height:58px; border-radius:50%; background:var(--shu); color:#fff; font-size:2rem; line-height:1;
+  border:none; box-shadow:0 4px 14px rgba(201,71,46,.35)}
+
+/* 月ナビ */
+.monthnav{display:flex; align-items:center; justify-content:center; gap:16px; margin:4px 0 10px}
+.monthnav button{border:1px solid var(--line); background:#fff; border-radius:10px; width:40px; height:40px; font-size:1.1rem; color:var(--ai)}
+.monthnav .label{font-size:1.15rem; font-weight:700; min-width:140px; text-align:center; letter-spacing:.03em}
+.balrow{display:flex; gap:8px}
+.balrow .cell{flex:1; text-align:center; background:var(--ai-l); border-radius:10px; padding:6px 0}
+.balrow .t{font-size:.72rem; color:var(--sub)}
+.balrow .v{font-size:1.05rem; font-weight:700; font-variant-numeric:tabular-nums}
+.inc{color:var(--ok)} .exp{color:var(--shu)}
+.donutwrap{display:flex; gap:14px; align-items:center; flex-wrap:wrap; justify-content:center}
+.donutwrap svg{width:170px; height:170px; flex:none}
+.legend{flex:1; min-width:200px; font-size:.85rem}
+.legend .li{display:flex; align-items:center; gap:8px; padding:4px 0; border-bottom:1px dashed #EEE9DC; cursor:pointer}
+.legend .li:last-child{border-bottom:none}
+.legend .nm{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.legend .amt{font-variant-numeric:tabular-nums; white-space:nowrap}
+.legend .pc{color:var(--sub); font-size:.75rem; width:3em; text-align:right}
+.dot{width:11px; height:11px; border-radius:3px; flex:none}
+.mini{display:flex; align-items:center; gap:12px}
+.mini .stamp{width:64px; height:64px; font-size:.75rem}
+.trend svg{width:100%; height:auto; display:block}
+
+/* 明細 */
+.filter{display:flex; gap:8px; margin-bottom:8px}
+.filter select{flex:0 0 auto; width:auto}
+.daterule{font-size:.75rem; color:var(--sub); background:var(--ai-l); padding:2px 10px; border-radius:8px; margin:10px 0 2px; display:inline-block}
+.txrow{display:flex; align-items:center; gap:10px; padding:10px 2px; border-bottom:1px solid #EEE9DC; cursor:pointer}
+.txrow:last-child{border-bottom:none}
+.txrow .mid{flex:1; min-width:0}
+.txrow .nm{font-size:.95rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.txrow .meta{font-size:.75rem; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.txrow .amt{font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums}
+.empty{text-align:center; color:var(--sub); padding:26px 10px; font-size:.9rem}
+
+/* モーダル */
+.modalbg{position:fixed; inset:0; background:rgba(30,40,60,.45); z-index:30; display:flex; align-items:flex-end}
+.modal{background:var(--bg); width:100%; max-width:640px; margin:0 auto; border-radius:18px 18px 0 0;
+  padding:16px 16px calc(18px + env(safe-area-inset-bottom)); max-height:90vh; overflow:auto}
+.modal h3{margin:0 0 12px; font-size:1.05rem; color:var(--ai)}
+.frow{margin-bottom:12px}
+.frow>label{display:block; font-size:.78rem; color:var(--sub); margin-bottom:3px}
+.seg{display:flex; border:1px solid var(--ai); border-radius:10px; overflow:hidden; margin-bottom:12px}
+.seg button{flex:1; border:none; background:#fff; color:var(--ai); padding:9px 0; font-family:inherit; font-size:.95rem; font-weight:600}
+.seg button.on.e{background:var(--shu); color:#fff}
+.seg button.on.i{background:var(--ok); color:#fff}
+.chips{display:flex; flex-wrap:wrap; gap:6px}
+.chip{display:inline-flex; align-items:center; gap:6px; padding:7px 11px; border-radius:999px; border:1.5px solid var(--line); background:#fff; font-family:inherit; font-size:.85rem; color:var(--ink)}
+.chip.on{border-color:var(--ai); background:var(--ai); color:#fff}
+.chip .dot{border-radius:50%}
+.amtin{font-size:1.5rem!important; font-weight:700; text-align:right}
+
+/* 年金 */
+.ev{display:grid; grid-template-columns:70px 1fr 96px 74px 34px; gap:6px; align-items:center; margin-bottom:6px}
+.ev input,.ev select{padding:7px 6px; font-size:.95rem}
+.ev .x{border:none; background:none; color:var(--shu); font-size:1.3rem; cursor:pointer}
+.evh{display:grid; grid-template-columns:70px 1fr 96px 74px 34px; gap:6px; font-size:.75rem; color:var(--sub)}
+.hero{display:flex; gap:14px; align-items:center}
+.stamp{
+  flex:none; width:86px; height:86px; border-radius:50%; border:3px solid var(--shu); color:var(--shu);
+  display:grid; place-items:center; text-align:center; transform:rotate(-8deg);
+  font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-weight:800; line-height:1.15; font-size:.95rem;
+}
+.stamp.ok{border-color:var(--ai); color:var(--ai)}
+.hero .msg{font-size:1rem}
+.hero .big{font-size:1.85rem; font-weight:800; color:var(--ai); letter-spacing:.02em}
+.hero .big.neg{color:var(--shu)}
+.kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:12px}
+.kpi{background:var(--ai-l); border-radius:10px; padding:8px 10px}
+.kpi .k{font-size:.75rem; color:var(--sub)}
+.kpi .v{font-size:1.1rem; font-weight:700}
+.kpi .v.neg{color:var(--shu)} .kpi .v.pos{color:var(--ok)}
+.toggle{display:inline-flex; border:1px solid var(--ai); border-radius:8px; overflow:hidden; margin:4px 0 8px}
+.toggle button{border:none; background:#fff; color:var(--ai); padding:6px 12px; font-size:.85rem; font-family:inherit}
+.toggle button.on{background:var(--ai); color:#fff}
+.chartwrap{position:relative; width:100%}
+#chart{width:100%; height:auto; display:block; touch-action:pan-y}
+#tip{position:absolute; pointer-events:none; background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:.8rem; box-shadow:0 2px 8px rgba(0,0,0,.12); display:none; white-space:nowrap; z-index:2}
+#tip b{color:var(--ai)}
+.whatif{list-style:none; padding:0; margin:0}
+.whatif li{padding:7px 0; border-bottom:1px dashed var(--line); font-size:.92rem; display:flex; justify-content:space-between; gap:10px}
+.whatif li:last-child{border-bottom:none}
+.whatif .r{font-weight:700; white-space:nowrap}
+.up{color:var(--ok)} .down{color:var(--shu)}
+.tbl{overflow-x:auto; -webkit-overflow-scrolling:touch}
+table{border-collapse:collapse; width:100%; font-size:.85rem; font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px; border-bottom:1px solid #EEE9DC; text-align:right; white-space:nowrap}
+th{background:var(--ai-l); color:var(--ai); position:sticky; top:0; font-weight:600}
+td:first-child,th:first-child{text-align:center}
+tr.ev-row td{background:#FFF8EC}
+td.neg{color:var(--shu); font-weight:600}
+tr.zero td{background:var(--shu-l)}
+.kb-tbl td,.kb-tbl th{padding:5px 6px}
+.kb-tbl td:first-child,.kb-tbl th:first-child{text-align:left}
+.kb-tbl select{padding:4px 6px; font-size:.9rem; width:auto}
+.kb-tbl tr.off td{color:#AAA}
+.kb-sum{background:var(--ai-l); border-radius:10px; padding:8px 12px; margin:10px 0; font-size:.95rem}
+.kb-sum b{font-size:1.1rem; color:var(--ai)}
+.scen{display:flex; gap:8px; align-items:center; padding:6px 0; border-bottom:1px dashed var(--line)}
+.scen .n{flex:1; font-size:.95rem}
+.linked{display:inline-block; font-size:.7rem; background:var(--shu-l); color:var(--shu); border-radius:6px; padding:0 6px; margin-left:4px; vertical-align:1px}
+
+/* 設定 */
+.fsbtn{display:flex; gap:6px}
+.fsbtn button{flex:1}
+.fsbtn button.on{background:var(--ai); color:#fff}
+.catrow{display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px dashed #EEE9DC}
+.catrow:last-child{border-bottom:none}
+.catrow .nm{flex:1}
+.catrow input[type=color]{width:34px; height:30px; padding:0; border:1px solid var(--line); border-radius:6px; background:#fff}
+#installBtn{display:none}
+footer{text-align:center; font-size:.75rem; color:var(--sub); padding:12px 0 20px}
+footer a{color:var(--ai)}
+.toast{position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:var(--ai); color:#fff; padding:8px 16px; border-radius:20px; font-size:.9rem; opacity:0; transition:opacity .3s; pointer-events:none; z-index:40}
+.toast.show{opacity:1}
+
+@media (max-width:520px){
+  .ev,.evh{grid-template-columns:58px 1fr 80px 64px 28px}
+  .hero .big{font-size:1.55rem}
+  header.app p{display:none}
+  .kpi .v{font-size:1rem}
+  .stamp{width:72px;height:72px;font-size:.85rem}
+}
+@media print{
+  body{background:#fff; font-size:11pt; padding:0}
+  header.app{position:static; background:#fff; color:var(--ink); border-bottom:2px solid var(--ai); padding:6px 0}
+  nav.tabbar,.fab,.noprint,#tip,.toast{display:none!important}
+  .tab{display:none!important} #tab-nenkin{display:block!important}
+  details.card{display:block}
+  details.card>summary h2::after{content:""}
+  .card{break-inside:avoid; box-shadow:none}
+  main{max-width:none; padding:0}
+  th{position:static}
+  @page{size:A4; margin:12mm}
+}
+</style>
+</head>
+<body>
+<header class="app">
+  <div class="hanko">家計<br>年金</div>
+  <div>
+    <h1>わが家の家計簿 手入力版</h1>
+    <p>年金見通しつき ── データはこの端末の中だけ</p>
+  </div>
+</header>
+
+<main>
+<!-- ================= ホーム ================= -->
+<section class="tab" id="tab-home">
+  <div class="monthnav">
+    <button id="hPrev" aria-label="前の月">‹</button>
+    <div class="label" id="hMonth"></div>
+    <button id="hNext" aria-label="次の月">›</button>
+  </div>
+  <div class="card">
+    <div class="balrow">
+      <div class="cell"><div class="t">収入</div><div class="v inc" id="hInc"></div></div>
+      <div class="cell"><div class="t">支出</div><div class="v exp" id="hExp"></div></div>
+      <div class="cell"><div class="t">差し引き</div><div class="v" id="hNet"></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>支出の内訳</h2>
+    <div id="hDonut"></div>
+  </div>
+  <div class="card trend">
+    <h2>この半年の収支</h2>
+    <div id="hTrend"></div>
+  </div>
+  <div class="card" id="hNenkin" style="cursor:pointer">
+    <h2>年金生活の見通し</h2>
+    <div class="mini"><div class="stamp" id="hnStamp">―</div><div><div id="hnMsg"></div><div class="hint">家計簿の実績から計算した生活費で見ています。タップで詳しく。</div></div></div>
+  </div>
+</section>
+
+<!-- ================= 明細 ================= -->
+<section class="tab" id="tab-list">
+  <div class="monthnav">
+    <button id="lPrev" aria-label="前の月">‹</button>
+    <div class="label" id="lMonth"></div>
+    <button id="lNext" aria-label="次の月">›</button>
+  </div>
+  <div class="filter">
+    <input type="search" id="lQ" placeholder="内容・メモで探す">
+    <select id="lCat"></select>
+  </div>
+  <div class="card"><div id="lBody"></div></div>
+</section>
+
+<!-- ================= 年金 ================= -->
+<section class="tab" id="tab-nenkin">
+  <section class="card" id="result">
+    <h2>見通し</h2>
+    <div class="hero">
+      <div class="stamp" id="stamp">―</div>
+      <div>
+        <div class="msg" id="heroMsg"></div>
+        <div class="big" id="heroBig"></div>
+        <div class="hint" id="heroSub"></div>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section class="card">
+    <h2>貯蓄残高の移り変わり</h2>
+    <div class="toggle noprint" id="valToggle">
+      <button data-v="nominal" class="on">その年の金額</button><button data-v="real">今のお金の価値で</button>
+    </div>
+    <div class="chartwrap">
+      <svg id="chart" viewBox="0 0 640 300" role="img" aria-label="年齢ごとの貯蓄残高のグラフ"></svg>
+      <div id="tip"></div>
+    </div>
+    <p class="hint" id="chartNote"></p>
+  </section>
+
+  <section class="card noprint">
+    <h2>もしも…</h2>
+    <ul class="whatif" id="whatif"></ul>
+    <p class="hint">今の入力から一つだけ変えた場合の、お金が持つ年齢（または最終残高）の違いです。</p>
+  </section>
+
+  <details class="card" open>
+    <summary><h2>1. 世帯と期間</h2></summary>
+    <div class="grid">
+      <label class="f">ご本人の年齢（今）<div class="row"><input type="number" inputmode="numeric" id="age" min="40" max="100"><span class="unit">歳</span></div></label>
+      <label class="f">何歳まで計算するか<div class="row"><input type="number" inputmode="numeric" id="endAge" min="60" max="110"><span class="unit">歳</span></div></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="hasSpouse">配偶者と二人の世帯</label>
+    <div id="spouseBox" class="grid">
+      <label class="f">配偶者の年齢（今）<div class="row"><input type="number" inputmode="numeric" id="spAge" min="40" max="100"><span class="unit">歳</span></div></label>
+    </div>
+  </details>
+
+  <details class="card" open>
+    <summary><h2>2. 支出 ── 家計簿から</h2></summary>
+    <div class="grid">
+      <label class="f">毎月の生活費<span class="linked" id="lkLiving" hidden>家計簿</span><div class="row"><input type="number" inputmode="decimal" step="0.1" id="living"><span class="unit">万円/月</span></div></label>
+      <label class="f">年に一度の支出（固定資産税・保険・旅行など）<span class="linked" id="lkYearly" hidden>家計簿</span><div class="row"><input type="number" inputmode="decimal" step="1" id="yearly"><span class="unit">万円/年</span></div></label>
+    </div>
+    <div class="sub noprint">
+      <label class="chk"><input type="checkbox" id="kbAuto">家計簿の実績を自動で使う（明細が増えると見通しも変わります）</label>
+      <label class="f" style="max-width:260px">集計する期間<div class="row"><select id="kbMonths">
+        <option value="3">直近3か月</option><option value="6">直近6か月</option><option value="12">直近12か月</option><option value="24">直近24か月</option>
+      </select></div></label>
+      <div id="kbPanel"></div>
+    </div>
+  </details>
+
+  <details class="card" open>
+    <summary><h2>3. 毎月の収入（手取り）</h2></summary>
+    <div class="grid">
+      <label class="f">ご本人の年金<span class="linked" id="lkPen" hidden>家計簿</span><div class="row"><input type="number" inputmode="decimal" step="0.1" id="pen"><span class="unit">万円/月</span></div></label>
+      <label class="f" id="spPenBox">配偶者の年金<div class="row"><input type="number" inputmode="decimal" step="0.1" id="spPen"><span class="unit">万円/月</span></div></label>
+      <label class="f">配偶者の年金が始まる時（配偶者の年齢）<div class="row"><input type="number" inputmode="numeric" id="spPenStart"><span class="unit">歳</span></div></label>
+      <label class="f">その他の収入（仕事・家賃など）<span class="linked" id="lkOther" hidden>家計簿</span><div class="row"><input type="number" inputmode="decimal" step="0.1" id="other"><span class="unit">万円/月</span></div></label>
+      <label class="f">その他の収入は本人が何歳まで<div class="row"><input type="number" inputmode="numeric" id="otherUntil"><span class="unit">歳</span></div></label>
+    </div>
+    <p class="hint">年金は2か月ごとの振込額を2で割った「月あたりの手取り」で。家計簿に「年金収入」を記録していれば、上の「2. 支出」の欄から一緒に反映できます。</p>
+  </details>
+
+  <details class="card" open>
+    <summary><h2>4. 貯蓄と物価</h2></summary>
+    <div class="grid">
+      <label class="f">今の貯蓄（預金・運用の合計）<div class="row"><input type="number" inputmode="decimal" step="10" id="savings"><span class="unit">万円</span></div></label>
+      <label class="f">貯蓄の運用利回り（年）<div class="row"><input type="number" inputmode="decimal" step="0.1" id="ret"><span class="unit">%</span></div></label>
+      <label class="f">物価の上がり方（年）<div class="row"><input type="number" inputmode="decimal" step="0.1" id="infl"><span class="unit">%</span></div></label>
+      <label class="f">年金額の上がり方（年）<div class="row"><input type="number" inputmode="decimal" step="0.1" id="penUp"><span class="unit">%</span></div></label>
+    </div>
+    <p class="hint">年金は物価ほどは上がらない仕組みのため、物価より少し低めにしておくと控えめな見通しになります。預金だけなら利回りは0〜0.3%程度で。</p>
+  </details>
+
+  <details class="card">
+    <summary><h2>5. 一人暮らしになった後（任意）</h2></summary>
+    <label class="chk"><input type="checkbox" id="useSingle">ある年齢から一人の世帯として計算する</label>
+    <div id="singleBox" class="grid">
+      <label class="f">ご本人が何歳の年から<div class="row"><input type="number" inputmode="numeric" id="singleAge"><span class="unit">歳</span></div></label>
+      <label class="f">その後の年金（世帯の合計）<div class="row"><input type="number" inputmode="decimal" step="0.1" id="singlePen"><span class="unit">万円/月</span></div></label>
+      <label class="f">その後の生活費（二人の時の何割か）<div class="row"><input type="number" inputmode="numeric" id="singleRate"><span class="unit">%</span></div></label>
+    </div>
+    <p class="hint">遺族年金などで受け取る額は人によって大きく違います。年金事務所やねんきん定期便で確かめた額を入れてください。</p>
+  </details>
+
+  <details class="card" open>
+    <summary><h2>6. 大きな出費・臨時収入</h2></summary>
+    <div class="evh"><span>本人年齢</span><span>内容</span><span>金額(万円)</span><span>種類</span><span></span></div>
+    <div id="events"></div>
+    <div class="btns noprint">
+      <button class="b sm" id="addEv">＋ 行を追加</button>
+      <button class="b sm" id="addPreset">よくある例を入れる</button>
+    </div>
+    <p class="hint">金額は「今の値段」で入力。物価の上がり方を自動で反映します。</p>
+  </details>
+
+  <details class="card noprint">
+    <summary><h2>案の保存と書き出し</h2></summary>
+    <div class="btns">
+      <input type="text" id="scName" placeholder="名前（例：車を手放す案）" style="flex:1;min-width:180px">
+      <button class="b p" id="saveSc">この内容を保存</button>
+    </div>
+    <div id="scList"></div>
+    <div class="btns" style="margin-top:10px">
+      <button class="b" id="printBtn">印刷（A4）</button>
+      <button class="b" id="csvBtn">表をCSVで保存</button>
+      <button class="b s" id="resetBtn">見通しの入力を初期値に戻す</button>
+    </div>
+  </details>
+
+  <section class="card">
+    <h2>年ごとの表</h2>
+    <div class="tbl"><table id="tbl"></table></div>
+  </section>
+
+  <p class="note">
+    ※ 入力した数字から単純に計算した概算です。税金・社会保険料・医療や介護の自己負担の変化、年金制度の改定などは自動では反映しません。大切な判断の前には、年金事務所やファイナンシャルプランナー等の専門家にご確認ください。
+  </p>
+</section>
+
+<!-- ================= 設定 ================= -->
+<section class="tab" id="tab-settings">
+  <div class="card">
+    <h2>文字の大きさ</h2>
+    <div class="fsbtn" id="fsBtns">
+      <button class="b" data-fs="15">小</button><button class="b" data-fs="17">中</button><button class="b" data-fs="20">大</button><button class="b" data-fs="23">特大</button>
+    </div>
+  </div>
+  <details class="card">
+    <summary><h2>カテゴリの管理</h2></summary>
+    <div class="seg" id="cmSeg" style="margin-top:4px"><button data-t="expense" class="on e">支出</button><button data-t="income">収入</button></div>
+    <div id="catList"></div>
+    <div class="btns">
+      <input type="text" id="newCat" placeholder="新しいカテゴリ名" style="flex:1;min-width:160px">
+      <button class="b p" id="addCat">追加</button>
+    </div>
+    <p class="hint">名前を変えると、これまでの明細のカテゴリも一緒に変わります。使っている明細があるカテゴリは削除できません。</p>
+  </details>
+  <div class="card">
+    <h2>データの保存</h2>
+    <p class="note" id="dataInfo" style="margin-top:0"></p>
+    <div class="btns">
+      <button class="b" id="bkExport">バックアップを書き出す</button>
+      <label class="b">バックアップを読み込む<input type="file" id="bkImport" accept=".json,application/json" hidden></label>
+    </div>
+    <p class="hint">機種変更の前などに書き出しておくと、新しい端末で読み込んで続きから使えます。</p>
+    <div class="sub">
+      <label class="b">「わが家の家計簿」のバックアップから明細を取り込む<input type="file" id="kbImport" accept=".json,application/json" hidden></label>
+      <p class="hint">CSV取込版の家計簿で書き出したバックアップ（JSON）から、収入と支出の明細だけを取り込みます。同じ明細は二重に入りません。</p>
+    </div>
+    <div class="sub">
+      <button class="b s" id="wipeBtn">すべてのデータを消す</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>アプリとして使う</h2>
+    <p class="note" style="margin-top:0">iPhone・iPad は Safari の共有ボタンから「ホーム画面に追加」。Android は下のボタンか、Chrome のメニューから追加できます。</p>
+    <button class="b" id="installBtn">ホーム画面に追加</button>
+  </div>
+  <div class="card">
+    <h2>この手帖について</h2>
+    <p class="note" style="margin-top:0">「わが家の家計簿」から銀行・カードの取込を外し、手で書きとめる部分だけを残した版です。そこに「年金生活シミュレーション」を組み込み、家計簿に記録した生活費と年金収入から、老後の貯蓄の移り変わりをそのまま見通せるようにしました。<br>入力した明細・設定はすべて、この端末（ブラウザ）の中だけに保存されます。外部には一切送信されません。</p>
+  </div>
+</section>
+</main>
+
+<footer><a href="https://tad551216-rgb.github.io/tsukuru-techo/kurashi.html">つくる手帖 くらしの手帖</a> ── 家計簿 手入力版 v1</footer>
+
+<button class="fab" id="fab" aria-label="記入する">＋</button>
+<nav class="tabbar" id="tabbar">
+  <button data-tab="home"><span class="ic">◉</span>ホーム</button>
+  <button data-tab="list"><span class="ic">≣</span>明細</button>
+  <button data-tab="nenkin"><span class="ic">⌒</span>年金</button>
+  <button data-tab="settings"><span class="ic">⚙</span>設定</button>
+</nav>
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+'use strict';
+/* =========================================================
+   わが家の家計簿 手入力版 ＋ 年金生活シミュレーション
+   ・明細は IndexedDB「kakeibo_nenkin」、設定は localStorage「kakeibo-nenkin:」
+     （同じ github.io の他アプリと名前が重ならないようにしている）
+   ・外部送信なし
+   ========================================================= */
+const NS='kakeibo-nenkin:';
+const $=id=>document.getElementById(id);
+const store={
+  get(k,d){try{const v=localStorage.getItem(NS+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v))}catch(e){}}
+};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const yen=n=>(n<0?'−':'')+'¥'+Math.abs(Math.round(n)).toLocaleString('ja-JP');
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)}
+function ymOf(d){return d.slice(0,7)}
+function ymShift(m,d){const [y,mo]=m.split('-').map(Number);const x=new Date(y,mo-1+d,1);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')}
+function ymLabel(m){return m.slice(0,4)+'年'+Number(m.slice(5))+'月'}
+function today(shift){const x=new Date();if(shift)x.setDate(x.getDate()+shift);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
+const curYM=()=>today().slice(0,7);
+function parseAmt(s){const n=parseInt(String(s??'').replace(/[^\d\-]/g,''),10);return isFinite(n)?n:0}
+
+/* ---------- 文字サイズ ---------- */
+function setFs(px){document.documentElement.style.setProperty('--fs',px+'px');store.set('fs',px);
+  document.querySelectorAll('#fsBtns button').forEach(b=>b.classList.toggle('on',+b.dataset.fs===px))}
+setFs(store.get('fs',17));
+document.querySelectorAll('#fsBtns button').forEach(b=>b.onclick=()=>{setFs(+b.dataset.fs);if(curTab==='nenkin')update()});
+
+/* ---------- カテゴリ ---------- */
+const DEFAULT_CATS=[
+  {name:'食費',type:'expense',color:'#D08C3C'},
+  {name:'外食',type:'expense',color:'#BF4E3C'},
+  {name:'日用品',type:'expense',color:'#A98F5F'},
+  {name:'医療・薬',type:'expense',color:'#4E7AA6'},
+  {name:'水道光熱',type:'expense',color:'#3E8E9E'},
+  {name:'通信・サブスク',type:'expense',color:'#6B5B95'},
+  {name:'住居費',type:'expense',color:'#7A6A4F'},
+  {name:'保険',type:'expense',color:'#5E8C61'},
+  {name:'衣料',type:'expense',color:'#C97FA4'},
+  {name:'交際費',type:'expense',color:'#D4A13A'},
+  {name:'旅行',type:'expense',color:'#8E6FB8'},
+  {name:'車両費',type:'expense',color:'#556070'},
+  {name:'娯楽',type:'expense',color:'#B89B2E'},
+  {name:'寄附・ふるさと納税',type:'expense',color:'#3C7A55'},
+  {name:'税金・手数料',type:'expense',color:'#7B8794'},
+  {name:'その他支出',type:'expense',color:'#9AA0A6'},
+  {name:'年金収入',type:'income',color:'#2E7D4F'},
+  {name:'給与収入',type:'income',color:'#3C8C73'},
+  {name:'その他収入',type:'income',color:'#6FA287'}
+];
+let CATS=store.get('cats',null)||DEFAULT_CATS.map(c=>({...c}));
+const catOf=n=>CATS.find(c=>c.name===n)||{name:n,type:'expense',color:'#9AA0A6'};
+const saveCats=()=>store.set('cats',CATS);
+
+/* ---------- IndexedDB ---------- */
+let db;
+function openDB(){return new Promise((res,rej)=>{
+  const r=indexedDB.open('kakeibo_nenkin',1);
+  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('tx')){const s=d.createObjectStore('tx',{keyPath:'id'});s.createIndex('date','date')}};
+  r.onsuccess=()=>{db=r.result;res(db)}; r.onerror=()=>rej(r.error);
+})}
+function tx(mode){return db.transaction('tx',mode).objectStore('tx')}
+const tput=o=>new Promise((res,rej)=>{const r=tx('readwrite').put(o);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)});
+const tdel=id=>new Promise((res,rej)=>{const r=tx('readwrite').delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)});
+const tclear=()=>new Promise((res,rej)=>{const r=tx('readwrite').clear();r.onsuccess=()=>res();r.onerror=()=>rej(r.error)});
+const tall=()=>new Promise((res,rej)=>{const r=tx('readonly').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)});
+let TX=[];
+async function reload(){TX=(await tall()).sort((a,b)=>(b.date+(b.ts||0)).localeCompare(a.date+(a.ts||0)))}
+function newId(){return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+/* ---------- タブ ---------- */
+let curTab=store.get('tab','home'); let hM=curYM(), lM=curYM();
+function showTab(t){
+  curTab=t; store.set('tab',t);
+  document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
+  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $('fab').style.display=(t==='home'||t==='list')?'':'none';
+  if(t==='home')renderHome(); else if(t==='list')renderList(); else if(t==='nenkin')update(); else renderSettings();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ---------- 集計 ---------- */
+function sumMonth(m){let inc=0,exp=0;const cat={};TX.forEach(t=>{if(ymOf(t.date)!==m)return;if(t.type==='income')inc+=t.amount;else{exp+=t.amount;cat[t.category]=(cat[t.category]||0)+t.amount}});return {inc,exp,cat}}
+
+/* ---------- ホーム ---------- */
+$('hPrev').onclick=()=>{hM=ymShift(hM,-1);renderHome()};
+$('hNext').onclick=()=>{hM=ymShift(hM,1);renderHome()};
+$('hNenkin').onclick=()=>showTab('nenkin');
+function donutSVG(items,total){
+  const R=70,r=44,cx=85,cy=85; let a=-Math.PI/2, g='';
+  if(!total){return `<svg viewBox="0 0 170 170"><circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="#EEE9DC" stroke-width="${R-r}"/></svg>`}
+  items.forEach(([n,v])=>{
+    const f=v/total; if(f<=0)return;
+    if(f>=0.9999){g+=`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${catOf(n).color}" stroke-width="${R-r}"/>`;return}
+    const b=a+f*Math.PI*2, L=f>0.5?1:0;
+    const p=(ang,rad)=>[cx+rad*Math.cos(ang),cy+rad*Math.sin(ang)].map(x=>x.toFixed(2)).join(' ');
+    g+=`<path d="M${p(a,R)} A${R} ${R} 0 ${L} 1 ${p(b,R)} L${p(b,r)} A${r} ${r} 0 ${L} 0 ${p(a,r)} Z" fill="${catOf(n).color}" stroke="#fff" stroke-width="1"/>`;
+    a=b;
+  });
+  g+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="11" fill="#6B6B6B">支出</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="14" font-weight="700" fill="#2B2B2B">${(Math.round(total/1000)/10).toLocaleString('ja-JP')}万</text>`;
+  return `<svg viewBox="0 0 170 170" role="img" aria-label="支出の内訳">${g}</svg>`;
+}
+function renderHome(){
+  $('hMonth').textContent=ymLabel(hM);
+  const s=sumMonth(hM), net=s.inc-s.exp;
+  $('hInc').textContent=yen(s.inc); $('hExp').textContent=yen(s.exp);
+  $('hNet').textContent=(net>0?'＋':'')+yen(net); $('hNet').className='v '+(net>=0?'inc':'exp');
+  const items=Object.entries(s.cat).sort((a,b)=>b[1]-a[1]);
+  $('hDonut').innerHTML=items.length?`<div class="donutwrap">${donutSVG(items,s.exp)}<div class="legend">${items.map(([n,v])=>`<div class="li" data-c="${esc(n)}"><span class="dot" style="background:${catOf(n).color}"></span><span class="nm">${esc(n)}</span><span class="amt">${yen(v)}</span><span class="pc">${Math.round(v/s.exp*100)}%</span></div>`).join('')}</div></div>`
+    :`<div class="empty">この月の支出はまだありません。<br>右下の「＋」から書きとめましょう。</div>`;
+  $('hDonut').querySelectorAll('.li').forEach(li=>li.onclick=()=>{lM=hM;$('lCat').dataset.want=li.dataset.c;showTab('list')});
+  renderTrend();
+  renderMiniNenkin();
+}
+function renderTrend(){
+  const ms=[];for(let i=5;i>=0;i--)ms.push(ymShift(hM,-i));
+  const d=ms.map(m=>sumMonth(m)); const mx=Math.max(1,...d.map(x=>Math.max(x.inc,x.exp)));
+  const W=600,H=190,L=46,B=26,T=10,pw=W-L-10,ph=H-T-B,bw=pw/6;
+  const step=niceStep(mx/10000)*10000||10000, top=Math.ceil(mx/step)*step;
+  let g='';
+  for(let v=0;v<=top+1;v+=step){const y=T+ph-(v/top)*ph;g+=`<line x1="${L}" x2="${W-10}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E6E0D0"/><text x="${L-5}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#6B6B6B">${Math.round(v/10000)}万</text>`}
+  d.forEach((x,i)=>{
+    const x0=L+i*bw+bw*.18, w=bw*.3;
+    const hi=x.inc/top*ph, he=x.exp/top*ph;
+    g+=`<rect x="${x0.toFixed(1)}" y="${(T+ph-hi).toFixed(1)}" width="${w.toFixed(1)}" height="${hi.toFixed(1)}" fill="#2E7D4F" rx="2"/>`;
+    g+=`<rect x="${(x0+w+2).toFixed(1)}" y="${(T+ph-he).toFixed(1)}" width="${w.toFixed(1)}" height="${he.toFixed(1)}" fill="#C9472E" rx="2"/>`;
+    g+=`<text x="${(L+i*bw+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${ms[i]===hM?'#2C5077':'#6B6B6B'}" font-weight="${ms[i]===hM?700:400}">${Number(ms[i].slice(5))}月</text>`;
+  });
+  $('hTrend').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg><p class="hint"><span style="color:var(--ok)">■</span> 収入　<span style="color:var(--shu)">■</span> 支出</p>`;
+}
+
+/* ---------- 明細 ---------- */
+$('lPrev').onclick=()=>{lM=ymShift(lM,-1);renderList()};
+$('lNext').onclick=()=>{lM=ymShift(lM,1);renderList()};
+$('lQ').oninput=()=>renderList();
+$('lCat').onchange=()=>renderList();
+const kana=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+function renderList(){
+  $('lMonth').textContent=ymLabel(lM);
+  const sel=$('lCat'), want=sel.dataset.want||sel.value||''; delete sel.dataset.want;
+  sel.innerHTML=`<option value="">すべて</option>`+CATS.map(c=>`<option${c.name===want?' selected':''}>${esc(c.name)}</option>`).join('');
+  const q=kana($('lQ').value.trim()), c=sel.value;
+  const rows=TX.filter(t=>ymOf(t.date)===lM&&(!c||t.category===c)&&(!q||kana(t.who+' '+(t.memo||'')+' '+t.category).includes(q)));
+  if(!rows.length){$('lBody').innerHTML=`<div class="empty">${q||c?'条件に合う明細はありません。':'この月の明細はまだありません。'}</div>`;return}
+  let h='',last='',inc=0,exp=0;
+  rows.forEach(t=>{
+    if(t.date!==last){last=t.date;const d=new Date(t.date+'T00:00');h+=`<div class="daterule">${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）</div>`}
+    if(t.type==='income')inc+=t.amount;else exp+=t.amount;
+    h+=`<div class="txrow" data-id="${t.id}"><span class="dot" style="background:${catOf(t.category).color}"></span><div class="mid"><div class="nm">${esc(t.who||t.category)}</div><div class="meta">${esc(t.category)}${t.memo?'・'+esc(t.memo):''}</div></div><div class="amt ${t.type==='income'?'inc':'exp'}">${t.type==='income'?'＋':''}${yen(t.amount)}</div></div>`;
+  });
+  $('lBody').innerHTML=`<p class="hint" style="margin-top:0">${rows.length}件　収入 ${yen(inc)}／支出 ${yen(exp)}</p>`+h;
+  $('lBody').querySelectorAll('.txrow').forEach(r=>r.onclick=()=>openEdit(TX.find(t=>t.id===r.dataset.id)));
+}
+
+/* ---------- 記入・修正 ---------- */
+const SPOKEN_KW=[
+  [/昼食|ランチ|夕食|夕飯|晩ご飯|晩御飯|朝食|モーニング|外食|食事|カフェ|コーヒー|喫茶|ラーメン|そば|うどん|寿司/,'外食'],
+  [/食材|食料|食費|スーパー|お酒|弁当|パン|お菓子|野菜/,'食費'],
+  [/薬局|病院|診察|医院|クリニック|歯医者|歯科|医療|整骨|薬/,'医療・薬'],
+  [/ガソリン|給油|駐車|高速|車検|洗車/,'車両費'],
+  [/日用品|洗剤|シャンプー|ティッシュ|電池|文房具/,'日用品'],
+  [/洋服|服|靴|シャツ|クリーニング/,'衣料'],
+  [/ホテル|旅行|お土産|温泉|観光/,'旅行'],
+  [/本|映画|ゴルフ|宝くじ|ゲーム/,'娯楽'],
+  [/お祝い|香典|お見舞い|プレゼント|贈り物/,'交際費'],
+  [/電気|ガス|水道|光熱/,'水道光熱'],
+  [/年金/,'年金収入'],[/給料|給与/,'給与収入']
+];
+function parseSpoken(raw){
+  let t=(raw||'').normalize('NFKC').replace(/[、。,]/g,' ').replace(/\s+/g,' ').trim();
+  const r={amount:0,cat:'',who:'',shift:0};
+  if(/一昨日|おととい/.test(t)){r.shift=-2;t=t.replace(/一昨日|おととい/g,' ')}
+  else if(/昨日|きのう/.test(t)){r.shift=-1;t=t.replace(/昨日|きのう/g,' ')}
+  t=t.replace(/今日|きょう|現金/g,' ');
+  let m=t.match(/(\d[\d,]*)\s*万\s*(\d[\d,]*)?\s*円?/);
+  if(m){r.amount=parseAmt(m[1])*10000+(m[2]?parseAmt(m[2]):0);t=t.replace(m[0],' ')}
+  else if((m=t.match(/(\d[\d,]*)\s*円/))){r.amount=parseAmt(m[1]);t=t.replace(m[0],' ')}
+  else if((m=t.match(/(?:^| )(\d[\d,]{1,})(?: |$)/))){r.amount=parseAmt(m[1]);t=t.replace(m[1],' ')}
+  for(const c of CATS){if(t.includes(c.name)){r.cat=c.name;t=t.replace(c.name,' ');break}}
+  if(!r.cat)for(const [re,c] of SPOKEN_KW){if(re.test(t)&&CATS.some(x=>x.name===c)){r.cat=c;break}}
+  r.who=t.replace(/\s+/g,' ').trim();
+  if(!r.cat&&r.who){const p=TX.find(x=>x.who===r.who);if(p)r.cat=p.category}
+  return r;
+}
+function showModal(h){$('modalRoot').innerHTML=`<div class="modalbg" id="mbg"><div class="modal">${h}</div></div>`;$('mbg').onclick=e=>{if(e.target.id==='mbg')closeModal()}}
+function closeModal(){$('modalRoot').innerHTML=''}
+$('fab').onclick=()=>openEdit(null);
+function openEdit(t){
+  const isNew=!t; let type=t?t.type:store.get('lastType','expense');
+  let cat=t?t.category:'';
+  const defDate=t?t.date:(curTab==='list'&&lM!==curYM()?lM+'-01':(curTab==='home'&&hM!==curYM()?hM+'-01':today()));
+  showModal(`
+    <h3>${isNew?'書きとめる':'明細を直す'}</h3>
+    <div class="seg" id="eSeg"><button data-t="expense" class="e">支出</button><button data-t="income" class="i">収入</button></div>
+    ${isNew?`<div class="frow"><label>話して入力（キーボードのマイクで「昼食 1200円 〇〇食堂」など）</label><input type="text" id="eVoice" autocomplete="off" placeholder="例: きのう スーパー 3200円"><div class="hint" id="eParsed"></div></div>`:''}
+    <div class="frow"><label>金額（円）</label><input type="number" inputmode="numeric" id="eAmt" class="amtin" value="${t?t.amount:''}" placeholder="0"></div>
+    <div class="frow"><label>カテゴリ</label><div class="chips" id="eCats"></div></div>
+    <div class="frow"><label>日付</label><input type="date" id="eDate" value="${defDate}"></div>
+    <div class="frow"><label>内容・お店（任意）</label><input type="text" id="eWho" value="${esc(t?t.who:'')}" placeholder="例: ○○スーパー" list="whoList"><datalist id="whoList">${[...new Set(TX.map(x=>x.who).filter(Boolean))].slice(0,80).map(w=>`<option value="${esc(w)}">`).join('')}</datalist></div>
+    <div class="frow"><label>メモ（任意）</label><input type="text" id="eMemo" value="${esc(t?t.memo:'')}"></div>
+    ${isNew?`<label class="chk"><input type="checkbox" id="eCont"${store.get('cont',false)?' checked':''}>続けて書きとめる</label>`:''}
+    <div class="btns"><button class="b p w" id="eSave">${isNew?'書きとめる':'直す'}</button></div>
+    ${isNew?'':`<div class="btns"><button class="b s" id="eDel" style="flex:1">この明細を消す</button><button class="b" id="eDup" style="flex:1">同じ内容で今日に追加</button></div>`}`);
+  function drawSeg(){$('eSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===type))}
+  function drawCats(){
+    const list=CATS.filter(c=>c.type===type);
+    if(!list.some(c=>c.name===cat))cat=list[0]?list[0].name:'';
+    $('eCats').innerHTML=list.map(c=>`<button class="chip${c.name===cat?' on':''}" data-c="${esc(c.name)}"><span class="dot" style="background:${c.color}"></span>${esc(c.name)}</button>`).join('');
+    $('eCats').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.c;drawCats()});
+  }
+  $('eSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{type=b.dataset.t;cat='';drawSeg();drawCats()});
+  drawSeg(); drawCats();
+  if($('eVoice'))$('eVoice').oninput=()=>{
+    const p=parseSpoken($('eVoice').value);
+    if(p.shift)$('eDate').value=today(p.shift);
+    if(p.amount)$('eAmt').value=p.amount;
+    if(p.who)$('eWho').value=p.who;
+    if(p.cat){const c=catOf(p.cat);type=c.type;cat=c.name;drawSeg();drawCats()}
+    $('eParsed').textContent=(p.amount||p.cat)?`→ ${p.amount?yen(p.amount):'金額?'}・${p.cat||'カテゴリ?'}${p.who?'・'+p.who:''}`:'';
+  };
+  if(isNew)setTimeout(()=>$('eAmt').focus(),50);
+  $('eSave').onclick=async()=>{
+    const amt=parseAmt($('eAmt').value), d=$('eDate').value;
+    if(!amt||amt<0){alert('金額を入れてください');return}
+    if(!d){alert('日付を入れてください');return}
+    if(!cat){alert('カテゴリを選んでください');return}
+    const o={id:t?t.id:newId(),date:d,amount:amt,type,category:cat,who:$('eWho').value.trim(),memo:$('eMemo').value.trim(),ts:t?t.ts:Date.now()};
+    await tput(o); await reload(); store.set('lastType',type);
+    if(isNew&&$('eCont').checked){store.set('cont',true);toast('書きとめました');openEdit(null);$('eDate').value=d;refreshTab();return}
+    if(isNew)store.set('cont',false);
+    closeModal(); toast(isNew?'書きとめました':'直しました'); refreshTab();
+  };
+  if(!isNew){
+    $('eDel').onclick=async()=>{if(!confirm('この明細を消しますか？'))return;await tdel(t.id);await reload();closeModal();toast('消しました');refreshTab()};
+    $('eDup').onclick=async()=>{await tput({...t,id:newId(),date:today(),ts:Date.now()});await reload();closeModal();toast('今日の日付で追加しました');refreshTab()};
+  }
+}
+function refreshTab(){if(curTab==='home')renderHome();else if(curTab==='list')renderList();else if(curTab==='nenkin')update();else renderSettings()}
+
+/* =========================================================
+   年金生活シミュレーション（nenkin-sim v2 を組み込み）
+   ========================================================= */
+const DEF={
+  age:68,endAge:100,hasSpouse:true,spAge:65,
+  pen:16,spPen:6,spPenStart:65,other:0,otherUntil:70,
+  living:25,yearly:30,savings:2000,ret:0.5,infl:1.5,penUp:0.8,
+  useSingle:false,singleAge:88,singlePen:14,singleRate:70,
+  events:[]
+};
+const PRESET=[
+  {age:72,name:'車の買い替え',amt:250,type:'out'},
+  {age:75,name:'家の修繕',amt:150,type:'out'},
+  {age:85,name:'介護の備え',amt:300,type:'out'}
+];
+const NUMF=['age','endAge','spAge','pen','spPen','spPenStart','other','otherUntil','living','yearly','savings','ret','infl','penUp','singleAge','singlePen','singleRate'];
+const BOOLF=['hasSpouse','useSingle'];
+let state=Object.assign({},DEF,store.get('nenkin',{}));
+state.events=Array.isArray(state.events)?state.events:[];
+let valMode='nominal', lastRows=[];
+const KB_YEARLY=['旅行','寄附・ふるさと納税','税金・手数料','保険'];
+let kbOpt=Object.assign({auto:false,months:12,pension:false,other:false,buckets:{}},store.get('kbOpt',{}));
+const saveKbOpt=()=>store.set('kbOpt',kbOpt);
+
+function num(v,d=0){const n=parseFloat(String(v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:d}
+function toForm(){NUMF.forEach(k=>$(k).value=state[k]);BOOLF.forEach(k=>$(k).checked=!!state[k]);renderEvents();vis()}
+function fromForm(){NUMF.forEach(k=>state[k]=num($(k).value,0));BOOLF.forEach(k=>state[k]=$(k).checked)}
+function vis(){
+  $('spouseBox').style.display=state.hasSpouse?'':'none';
+  $('spPenBox').style.display=state.hasSpouse?'':'none';
+  $('spPenStart').closest('label').style.display=state.hasSpouse?'':'none';
+  $('singleBox').style.display=state.useSingle?'':'none';
+}
+function renderEvents(){
+  const box=$('events'); box.innerHTML='';
+  state.events.forEach((e,i)=>{
+    const d=document.createElement('div'); d.className='ev';
+    d.innerHTML=`<input type="number" inputmode="numeric" value="${e.age}" data-k="age">
+      <input type="text" value="${esc(e.name)}" data-k="name" placeholder="内容">
+      <input type="number" inputmode="decimal" value="${e.amt}" data-k="amt">
+      <select data-k="type"><option value="out"${e.type==='out'?' selected':''}>出費</option><option value="in"${e.type==='in'?' selected':''}>収入</option></select>
+      <button class="x" aria-label="削除">×</button>`;
+    d.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.k;e[k]=(k==='name'||k==='type')?el.value:num(el.value,0);update()}));
+    d.querySelector('.x').onclick=()=>{state.events.splice(i,1);renderEvents();update()};
+    box.appendChild(d);
+  });
+}
+$('addEv').onclick=()=>{state.events.push({age:Math.max(state.age+1,70),name:'',amt:100,type:'out'});renderEvents();update()};
+$('addPreset').onclick=()=>{PRESET.forEach(p=>{if(p.age>state.age)state.events.push({...p})});state.events.sort((a,b)=>a.age-b.age);renderEvents();update()};
+
+function simulate(s){
+  const rows=[]; let bal=s.savings*1; const thisYear=new Date().getFullYear();
+  const r=s.ret/100, inf=s.infl/100, pu=s.penUp/100; let depleted=null;
+  for(let i=0; s.age+i<=s.endAge && i<80; i++){
+    const age=s.age+i, spAge=s.spAge+i;
+    const fi=Math.pow(1+inf,i), fp=Math.pow(1+pu,i);
+    const single=s.useSingle && age>=s.singleAge;
+    const pension=single? s.singlePen*12*fp : s.pen*12*fp+(s.hasSpouse&&spAge>=s.spPenStart?s.spPen*12*fp:0);
+    const other=age<=s.otherUntil?s.other*12:0;
+    const living=s.living*12*fi*(single?s.singleRate/100:1);
+    const yearly=s.yearly*fi;
+    let evIn=0,evOut=0; const evNames=[];
+    s.events.forEach(e=>{if(+e.age===age){const a=e.amt*fi;if(e.type==='in')evIn+=a;else evOut+=a;evNames.push(e.name||(e.type==='in'?'臨時収入':'出費'))}});
+    const start=bal, interest=start>0?start*r:0;
+    const income=pension+other+evIn, expense=living+yearly+evOut;
+    bal=start+interest+income-expense;
+    if(depleted===null&&bal<0)depleted=age;
+    rows.push({i,age,year:thisYear+i,spAge,pension,other,income,expense,interest,net:income+interest-expense,bal,fi,single,ev:evNames});
+  }
+  return {rows,depleted,final:bal};
+}
+const man=v=>{const n=Math.round(v);return (n<0?'−':'')+Math.abs(n).toLocaleString('ja-JP')+'万円'};
+const man1=v=>{const n=Math.round(v*10)/10;return (n<0?'−':'')+Math.abs(n).toLocaleString('ja-JP',{minimumFractionDigits:1,maximumFractionDigits:1})+'万円'};
+const val=(row,v)=>valMode==='real'?v/row.fi:v;
+
+/* --- 家計簿 → 見通し --- */
+function kbCalc(){
+  const n=kbOpt.months||12; const cur=curYM();
+  const ms=[...new Set(TX.map(t=>ymOf(t.date)))].filter(m=>m<=cur).sort();
+  if(!ms.length)return null;
+  // 今月は途中なので、前月までにデータがあれば今月を除く
+  let to=ms[ms.length-1]; if(to===cur&&ms.length>1&&ms[ms.length-2]<cur)to=ymShift(cur,-1);
+  let from=ymShift(to,-(n-1)); if(from<ms[0])from=ms[0];
+  let months=0; for(let m=from;m<=to;m=ymShift(m,1))months++;
+  const exp={},inc={};
+  TX.forEach(t=>{const m=ymOf(t.date);if(m<from||m>to)return;const o=t.type==='income'?inc:exp;o[t.category]=(o[t.category]||0)+t.amount});
+  const bucket=c=>kbOpt.buckets[c]||(KB_YEARLY.includes(c)?'year':'month');
+  let mSum=0,ySum=0; Object.entries(exp).forEach(([c,v])=>{const b=bucket(c);if(b==='month')mSum+=v;else if(b==='year')ySum+=v});
+  let pen=0,oth=0; Object.entries(inc).forEach(([c,v])=>{if(c.includes('年金'))pen+=v;else oth+=v});
+  const r1=v=>Math.round(v/months/1000)/10;
+  return {from,to,months,exp,inc,bucket,living:r1(mSum),yearly:Math.round(ySum/months*12/10000),penM:r1(pen),othM:r1(oth),pen,oth,partial:to===cur};
+}
+function kbApplyTo(s,k){
+  if(!k)return;
+  s.living=k.living; s.yearly=k.yearly;
+  if(kbOpt.pension&&k.pen>0){s.pen=k.penM; if(s.hasSpouse)s.spPen=0}
+  if(kbOpt.other&&k.oth>0){s.other=k.othM}
+}
+function kbRender(k){
+  const box=$('kbPanel');
+  $('kbAuto').checked=kbOpt.auto; $('kbMonths').value=String(kbOpt.months);
+  ['lkLiving','lkYearly'].forEach(id=>$(id).hidden=!(kbOpt.auto&&k));
+  $('lkPen').hidden=!(kbOpt.auto&&k&&kbOpt.pension&&k.pen>0);
+  $('lkOther').hidden=!(kbOpt.auto&&k&&kbOpt.other&&k.oth>0);
+  if(!k){box.innerHTML='<p class="hint">家計簿にまだ明細がありません。ふだんの支出を書きとめていくと、ここで毎月の生活費を自動で計算します。</p>';return}
+  const cats=Object.entries(k.exp).sort((a,b)=>b[1]-a[1]);
+  const m1=v=>(Math.round(v/k.months/1000)/10).toFixed(1);
+  box.innerHTML=`
+    <p class="hint"><b>${ymLabel(k.from)}〜${ymLabel(k.to)}</b>（${k.months}か月${k.partial?'・今月は途中':''}）の家計簿から集計</p>
+    ${k.months<3?'<p class="hint" style="color:var(--shu)">まだ記録が短いため、実際の生活費とずれることがあります。3か月以上たまると安定します。</p>':''}
+    <div class="tbl"><table class="kb-tbl">
+      <thead><tr><th>カテゴリ</th><th>月平均</th><th>振り分け</th></tr></thead>
+      <tbody>${cats.map(([c,v])=>`<tr class="${k.bucket(c)==='none'?'off':''}"><td>${esc(c)}</td><td>${m1(v)}万円</td>
+        <td><select data-c="${esc(c)}"><option value="month"${k.bucket(c)==='month'?' selected':''}>毎月の生活費</option><option value="year"${k.bucket(c)==='year'?' selected':''}>年に一度の支出</option><option value="none"${k.bucket(c)==='none'?' selected':''}>含めない</option></select></td></tr>`).join('')}</tbody>
+    </table></div>
+    <div class="kb-sum">毎月の生活費 <b>${k.living.toFixed(1)}万円/月</b>　年に一度の支出 <b>${k.yearly}万円/年</b></div>
+    ${k.pen>0?`<label class="chk"><input type="checkbox" id="kbPen"${kbOpt.pension?' checked':''}>年金収入 月平均 ${k.penM.toFixed(1)}万円 を「本人の年金」に入れる（配偶者の年金は0にする）</label>`:''}
+    ${k.oth>0?`<label class="chk"><input type="checkbox" id="kbOth"${kbOpt.other?' checked':''}>その他の収入 月平均 ${k.othM.toFixed(1)}万円 を「その他の収入」に入れる</label>`:''}
+    ${k.pen>0?'<p class="hint">家計簿の年金収入は世帯の口座に入った合計です。本人分・配偶者分を分けたいときは、自動で使うを外して手で直してください。</p>':''}
+    ${kbOpt.auto?'':'<div class="btns"><button class="b p" id="kbApply">この数字を入力欄に反映する</button></div>'}`;
+  box.querySelectorAll('select[data-c]').forEach(sel=>sel.onchange=()=>{kbOpt.buckets[sel.dataset.c]=sel.value;saveKbOpt();update()});
+  if($('kbPen'))$('kbPen').onchange=()=>{kbOpt.pension=$('kbPen').checked;saveKbOpt();update()};
+  if($('kbOth'))$('kbOth').onchange=()=>{kbOpt.other=$('kbOth').checked;saveKbOpt();update()};
+  if($('kbApply'))$('kbApply').onclick=()=>{kbApplyTo(state,k);toForm();update();toast('家計簿の数字を反映しました');$('result').scrollIntoView({behavior:'smooth'})};
+}
+$('kbAuto').onchange=()=>{kbOpt.auto=$('kbAuto').checked;saveKbOpt();update()};
+$('kbMonths').onchange=()=>{kbOpt.months=+$('kbMonths').value;saveKbOpt();update()};
+
+function effState(){ // 自動連動のときは家計簿の値で上書きした state
+  const k=kbCalc();
+  if(kbOpt.auto&&k){kbApplyTo(state,k);NUMF.forEach(f=>{if(document.activeElement!==$(f))$(f).value=state[f]})}
+  return k;
+}
+function update(){
+  fromForm(); const k=effState(); vis(); store.set('nenkin',state);
+  kbRender(k);
+  const res=simulate(state); lastRows=res.rows;
+  renderHero(res); renderChart(res); renderTable(res); renderWhatIf(res); renderScen();
+}
+function renderHero(res){
+  const s=state, st=$('stamp'), big=$('heroBig'), first=res.rows[0];
+  if(!first){$('heroMsg').textContent='年齢と計算期間を確かめてください。';big.textContent='';return}
+  if(res.depleted!==null){
+    st.className='stamp'; st.innerHTML='要<br>見直し';
+    $('heroMsg').textContent='このままだと、貯蓄がなくなるのは';
+    big.className='big neg'; big.textContent=res.depleted+'歳の年';
+    $('heroSub').textContent=`今から約${res.depleted-s.age}年後（${first.year+res.depleted-s.age}年ごろ）です。`;
+  }else{
+    const last=res.rows[res.rows.length-1];
+    st.className='stamp ok'; st.innerHTML=s.endAge+'歳<br>まで<br>安心';
+    $('heroMsg').textContent=s.endAge+'歳の年の終わりに残る貯蓄は';
+    big.className='big'; big.textContent=man(res.final);
+    $('heroSub').textContent=`今のお金の価値に直すと約${man(res.final/last.fi)}です。`;
+  }
+  const mIn=(first.pension+first.other)/12, mOut=(s.living*12*(first.single?s.singleRate/100:1)+s.yearly)/12, mNet=mIn-mOut;
+  let minBal=Infinity,minAge=null; res.rows.forEach(r=>{if(r.bal<minBal){minBal=r.bal;minAge=r.age}});
+  $('kpis').innerHTML=[
+    ['今の月の収入',man1(mIn),''],
+    ['今の月の支出（年一回の分を含む）',man1(mOut),''],
+    ['月の差し引き',(mNet>=0?'＋':'')+man1(mNet),mNet>=0?'pos':'neg'],
+    ['貯蓄がいちばん少ない時',`${minAge}歳 ${man(minBal)}`,minBal<0?'neg':'']
+  ].map(([k,v,c])=>`<div class="kpi"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`).join('');
+}
+function renderMiniNenkin(){
+  const s=JSON.parse(JSON.stringify(state)); const k=kbCalc(); if(kbOpt.auto&&k)kbApplyTo(s,k);
+  const res=simulate(s), st=$('hnStamp');
+  if(!res.rows.length){st.textContent='―';$('hnMsg').textContent='年齢を設定してください';return}
+  if(res.depleted!==null){st.className='stamp';st.innerHTML='要<br>見直し';$('hnMsg').innerHTML=`このままだと <b style="color:var(--shu)">${res.depleted}歳の年</b> に貯蓄がなくなります`}
+  else{st.className='stamp ok';st.innerHTML=s.endAge+'歳<br>まで<br>安心';$('hnMsg').innerHTML=`${s.endAge}歳の年に <b style="color:var(--ai)">${man(res.final)}</b> 残る見込み`}
+  if(!kbOpt.auto)$('hNenkin').querySelector('.hint').textContent='年金タブの入力から計算しています。「家計簿の実績を自動で使う」にすると、明細から生活費を計算します。';
+  else $('hNenkin').querySelector('.hint').textContent='家計簿の実績から計算した生活費で見ています。タップで詳しく。';
+}
+function niceStep(range){const raw=range/4,p=Math.pow(10,Math.floor(Math.log10(raw||1))),m=raw/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p}
+function fmtAxis(v){if(Math.abs(v)>=10000)return (v/10000).toLocaleString('ja-JP',{maximumFractionDigits:1})+'億';return Math.round(v).toLocaleString('ja-JP')+'万'}
+function renderChart(res){
+  const svg=$('chart'), rows=res.rows; if(!rows.length){svg.innerHTML='';return}
+  const W=Math.max(300,Math.round(svg.clientWidth||640)),H=W<500?250:300,L=W<500?62:66,R=14,T=18,B=34,pw=W-L-R,ph=H-T-B;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const vals=rows.map(r=>val(r,r.bal)); const startV=state.savings;
+  let max=Math.max(startV,...vals,0),min=Math.min(0,...vals); if(max===min)max=min+100;
+  const step=niceStep(max-min); max=Math.ceil(max/step)*step; min=Math.floor(min/step)*step;
+  const n=rows.length, x=i=>L+(n<=1?pw/2:i/(n-1)*pw), y=v=>T+(max-v)/(max-min)*ph;
+  let g='';
+  for(let v=min;v<=max+1e-6;v+=step){const yy=y(v).toFixed(1),zero=Math.abs(v)<1e-6;
+    g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="${zero?'#6B6B6B':'#E6E0D0'}" stroke-width="${zero?1.2:1}"/><text x="${L-6}" y="${+yy+4}" text-anchor="end" font-size="12" fill="#6B6B6B">${fmtAxis(v)}</text>`}
+  const tickEvery=(n>30||W<500)?10:5;
+  rows.forEach((r,i)=>{if(r.age%tickEvery===0||(i===0&&(tickEvery-r.age%tickEvery)>=Math.ceil(tickEvery/2)))g+=`<text x="${x(i).toFixed(1)}" y="${H-12}" text-anchor="middle" font-size="12" fill="#6B6B6B">${r.age}歳</text>`});
+  const pts=vals.map((v,i)=>[x(i),y(v)]), line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '), y0=y(0);
+  const area=`M${pts[0][0].toFixed(1)} ${y0.toFixed(1)} `+pts.map(p=>'L'+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+` L${pts[n-1][0].toFixed(1)} ${y0.toFixed(1)} Z`;
+  g+=`<defs><clipPath id="cpPos"><rect x="0" y="0" width="${W}" height="${y0}"/></clipPath><clipPath id="cpNeg"><rect x="0" y="${y0}" width="${W}" height="${H}"/></clipPath></defs>`;
+  g+=`<path d="${area}" fill="#2C5077" fill-opacity=".12" clip-path="url(#cpPos)"/><path d="${area}" fill="#C9472E" fill-opacity=".14" clip-path="url(#cpNeg)"/>`;
+  g+=`<path d="${line}" fill="none" stroke="#2C5077" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  rows.forEach((r,i)=>{if(r.ev.length)g+=`<circle cx="${x(i).toFixed(1)}" cy="${y(vals[i]).toFixed(1)}" r="4" fill="#fff" stroke="#2C5077" stroke-width="2"/>`});
+  if(res.depleted!==null){const i=rows.findIndex(r=>r.age===res.depleted),xx=x(i);
+    g+=`<line x1="${xx}" x2="${xx}" y1="${T}" y2="${T+ph}" stroke="#C9472E" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="${xx}" cy="${y0}" r="6" fill="#C9472E" stroke="#fff" stroke-width="2"/>`;
+    const anchor=xx>W-110?'end':'start',dx=anchor==='end'?-8:8;
+    g+=`<text x="${xx+dx}" y="${T+14}" text-anchor="${anchor}" font-size="12" font-weight="700" fill="#2B2B2B">${res.depleted}歳で不足</text>`}
+  g+=`<line id="cross" x1="0" x2="0" y1="${T}" y2="${T+ph}" stroke="#2B2B2B" stroke-opacity=".35" visibility="hidden"/><circle id="crossDot" r="5" fill="#2C5077" stroke="#fff" stroke-width="2" visibility="hidden"/><rect id="hit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="rgba(255,255,255,0)"/>`;
+  svg.innerHTML=g;
+  $('chartNote').textContent=(valMode==='real'?'「今のお金の価値」は物価の上がり方で割り戻した金額です。':'')+'白い丸は大きな出費・臨時収入のある年。グラフを指でなぞると数字が出ます。';
+  const tip=$('tip'),cross=svg.querySelector('#cross'),dot=svg.querySelector('#crossDot');
+  function show(ev){
+    const rect=svg.getBoundingClientRect(),cx=(ev.touches?ev.touches[0].clientX:ev.clientX),sx=(cx-rect.left)/rect.width*W;
+    let i=Math.round((sx-L)/pw*(n-1)); i=Math.max(0,Math.min(n-1,i));
+    const r=rows[i],xx=x(i),yy=y(vals[i]);
+    cross.setAttribute('x1',xx);cross.setAttribute('x2',xx);cross.setAttribute('visibility','visible');
+    dot.setAttribute('cx',xx);dot.setAttribute('cy',yy);dot.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${r.age}歳</b>（${r.year}年）<br>年末の貯蓄 ${man(val(r,r.bal))}<br>この年の収支 ${r.net>=0?'＋':''}${man(val(r,r.net))}${r.ev.length?'<br>'+esc(r.ev.join('・')):''}`;
+    tip.style.display='block'; const px=xx/W*rect.width,tw=tip.offsetWidth;
+    tip.style.left=Math.max(0,Math.min(rect.width-tw,px-tw/2))+'px'; tip.style.top=Math.max(0,yy/H*rect.height-tip.offsetHeight-12)+'px';
+  }
+  function hide(){tip.style.display='none';cross.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden')}
+  const hit=svg.querySelector('#hit');
+  hit.addEventListener('mousemove',show);hit.addEventListener('mouseleave',hide);
+  hit.addEventListener('touchstart',show,{passive:true});hit.addEventListener('touchmove',show,{passive:true});
+  hit.addEventListener('touchend',()=>setTimeout(hide,1800));
+}
+function fmt(v,sign){const n=Math.round(v);if(n===0)return '0';return (n<0?'−':(sign?'＋':''))+Math.abs(n).toLocaleString('ja-JP')}
+function renderTable(res){
+  const h=`<thead><tr><th>本人</th><th>西暦</th>${state.hasSpouse?'<th>配偶者</th>':''}<th>年金</th><th>その他収入</th><th>支出</th><th>運用益</th><th>収支</th><th>年末の貯蓄</th><th>メモ</th></tr></thead>`;
+  let zeroMarked=false;
+  const b=res.rows.map(r=>{let cls=r.ev.length?'ev-row':'';if(!zeroMarked&&r.bal<0){cls='zero';zeroMarked=true}
+    return `<tr class="${cls}"><td>${r.age}歳</td><td>${r.year}</td>${state.hasSpouse?`<td>${r.single?'―':r.spAge+'歳'}</td>`:''}<td>${fmt(val(r,r.pension))}</td><td>${fmt(val(r,r.income-r.pension))}</td><td>${fmt(val(r,r.expense))}</td><td>${fmt(val(r,r.interest))}</td><td class="${r.net<0?'neg':''}">${fmt(val(r,r.net),true)}</td><td class="${r.bal<0?'neg':''}">${fmt(val(r,r.bal))}</td><td style="text-align:left">${esc(r.ev.join('・'))}${r.single&&state.useSingle&&r.age===state.singleAge?' 一人の世帯に':''}</td></tr>`}).join('');
+  $('tbl').innerHTML=h+'<tbody>'+b+'</tbody>';
+}
+function renderWhatIf(res){
+  const tests=[
+    ['生活費を月1万円減らすと',s=>{s.living=Math.max(0,s.living-1)}],
+    ['生活費が月2万円増えると',s=>{s.living+=2}],
+    ['物価が年1%多く上がると',s=>{s.infl+=1}],
+    ['運用利回りが年1%高いと',s=>{s.ret+=1}],
+    [state.other>0?'働く期間が2年長いと':'月5万円の収入が70歳まであると',s=>{if(s.other>0)s.otherUntil+=2;else{s.other=5;s.otherUntil=Math.max(70,s.age)}}]
+  ];
+  $('whatif').innerHTML=tests.map(([label,fn])=>{const s=JSON.parse(JSON.stringify(state));fn(s);return `<li><span>${label}</span><span class="r">${diffText(res,simulate(s))}</span></li>`}).join('');
+}
+function diffText(a,b){
+  if(a.depleted!==null&&b.depleted!==null){const d=b.depleted-a.depleted;if(d===0)return `${b.depleted}歳（変わらず）`;return `<span class="${d>0?'up':'down'}">${b.depleted}歳（${d>0?'＋':'−'}${Math.abs(d)}年）</span>`}
+  if(a.depleted!==null&&b.depleted===null)return `<span class="up">${state.endAge}歳まで持つ</span>`;
+  if(a.depleted===null&&b.depleted!==null)return `<span class="down">${b.depleted}歳で不足</span>`;
+  const d=b.final-a.final; return `<span class="${d>=0?'up':'down'}">残り${d>=0?'＋':'−'}${man(Math.abs(d))}</span>`;
+}
+document.querySelectorAll('#valToggle button').forEach(b=>b.onclick=()=>{valMode=b.dataset.v;document.querySelectorAll('#valToggle button').forEach(x=>x.classList.toggle('on',x===b));update()});
+
+function renderScen(){
+  const list=store.get('scenarios',[]),box=$('scList');
+  if(!list.length){box.innerHTML='<p class="hint">保存した案はまだありません。</p>';return}
+  box.innerHTML='';
+  list.forEach((sc,i)=>{
+    const r=simulate(Object.assign({},DEF,sc.data)); const d=document.createElement('div'); d.className='scen';
+    d.innerHTML=`<span class="n">${esc(sc.name)}<br><span class="hint">${r.depleted!==null?r.depleted+'歳で不足':sc.data.endAge+'歳時点 '+man(r.final)}</span></span><button class="b sm" data-a="load">開く</button><button class="b sm s" data-a="del">削除</button>`;
+    d.querySelector('[data-a=load]').onclick=()=>{
+      if(kbOpt.auto){kbOpt.auto=false;saveKbOpt()} // 保存した案の数字をそのまま見るため連動を外す
+      state=Object.assign({},DEF,JSON.parse(JSON.stringify(sc.data)));toForm();update();toast('「'+sc.name+'」を開きました');window.scrollTo({top:0,behavior:'smooth'})};
+    d.querySelector('[data-a=del]').onclick=()=>{if(confirm('「'+sc.name+'」を削除しますか？')){list.splice(i,1);store.set('scenarios',list);renderScen()}};
+    box.appendChild(d);
+  });
+}
+$('saveSc').onclick=()=>{
+  fromForm(); effState(); const name=$('scName').value.trim()||('案 '+new Date().toLocaleDateString('ja-JP'));
+  const list=store.get('scenarios',[]),ex=list.findIndex(x=>x.name===name),item={name,data:JSON.parse(JSON.stringify(state)),saved:Date.now()};
+  if(ex>=0)list[ex]=item;else list.push(item); store.set('scenarios',list); $('scName').value=''; renderScen(); toast('保存しました');
+};
+function download(name,text,type){const blob=new Blob([text],{type}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const dstamp=()=>today();
+$('csvBtn').onclick=()=>{
+  const head=['本人年齢','西暦','配偶者年齢','年金','その他収入','支出','運用益','収支','年末の貯蓄','メモ'];
+  const lines=[head.join(',')].concat(lastRows.map(r=>[r.age,r.year,state.hasSpouse&&!r.single?r.spAge:'',Math.round(val(r,r.pension)),Math.round(val(r,r.income-r.pension)),Math.round(val(r,r.expense)),Math.round(val(r,r.interest)),Math.round(val(r,r.net)),Math.round(val(r,r.bal)),'"'+r.ev.join('・').replace(/"/g,'""')+'"'].join(',')));
+  download(`nenkin-mitoshi-${dstamp()}.csv`,'﻿'+'（単位：万円'+(valMode==='real'?'・今の価値':'')+'）\n'+lines.join('\n'),'text/csv');
+};
+$('printBtn').onclick=()=>{document.querySelectorAll('#tab-nenkin details.card').forEach(d=>d.open=true);setTimeout(()=>window.print(),100)};
+$('resetBtn').onclick=()=>{if(confirm('見通しの入力を初期値に戻しますか？（家計簿の明細と保存した案は残ります）')){state=JSON.parse(JSON.stringify(DEF));toForm();update()}};
+[...NUMF,...BOOLF].forEach(k=>$(k).addEventListener('input',()=>{
+  // 自動連動中に生活費などを手で直したら、連動を外して手入力を優先する
+  const linked=['living','yearly'].concat(kbOpt.pension?['pen','spPen']:[],kbOpt.other?['other']:[]);
+  if(kbOpt.auto&&linked.includes(k)){kbOpt.auto=false;saveKbOpt();toast('手入力に切り替えました')}
+  update();
+}));
+let rz; window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(curTab==='nenkin')update()},150)});
+
+/* =========================================================
+   設定
+   ========================================================= */
+let cmType='expense';
+$('cmSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{cmType=b.dataset.t;$('cmSeg').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.classList.toggle('e',x===b&&cmType==='expense');x.classList.toggle('i',x===b&&cmType==='income')});drawCats()});
+function drawCats(){
+  const used={}; TX.forEach(t=>used[t.category]=(used[t.category]||0)+1);
+  $('catList').innerHTML=CATS.filter(c=>c.type===cmType).map(c=>`<div class="catrow" data-n="${esc(c.name)}"><input type="color" value="${c.color}"><span class="nm">${esc(c.name)} <span class="hint">${used[c.name]?used[c.name]+'件':''}</span></span><button class="b sm" data-a="ren">名前</button><button class="b sm s" data-a="del">削除</button></div>`).join('');
+  $('catList').querySelectorAll('.catrow').forEach(row=>{
+    const n=row.dataset.n, c=CATS.find(x=>x.name===n);
+    row.querySelector('input').onchange=e=>{c.color=e.target.value;saveCats()};
+    row.querySelector('[data-a=ren]').onclick=async()=>{
+      const nn=(prompt('新しい名前',n)||'').trim(); if(!nn||nn===n)return;
+      if(CATS.some(x=>x.name===nn)){alert('同じ名前のカテゴリがあります');return}
+      c.name=nn; saveCats();
+      for(const t of TX.filter(t=>t.category===n)){t.category=nn;await tput(t)}
+      if(kbOpt.buckets[n]){kbOpt.buckets[nn]=kbOpt.buckets[n];delete kbOpt.buckets[n];saveKbOpt()}
+      await reload(); drawCats(); toast('名前を変えました');
+    };
+    row.querySelector('[data-a=del]').onclick=()=>{
+      if(used[n]){alert(`「${n}」は${used[n]}件の明細で使っています。先に明細のカテゴリを直してください。`);return}
+      if(CATS.filter(x=>x.type===c.type).length<=1){alert('最後のカテゴリは消せません');return}
+      if(!confirm(`「${n}」を削除しますか？`))return;
+      CATS=CATS.filter(x=>x!==c); saveCats(); drawCats();
+    };
+  });
+}
+$('addCat').onclick=()=>{
+  const n=$('newCat').value.trim(); if(!n)return;
+  if(CATS.some(x=>x.name===n)){alert('同じ名前のカテゴリがあります');return}
+  const pal=['#B5654A','#4F7F9E','#8A7A3A','#7D5BA6','#3F8F7A','#A65A7D'];
+  CATS.push({name:n,type:cmType,color:pal[CATS.length%pal.length]}); saveCats(); $('newCat').value=''; drawCats(); toast('追加しました');
+};
+function renderSettings(){
+  const ms=[...new Set(TX.map(t=>ymOf(t.date)))].sort();
+  $('dataInfo').textContent=`明細 ${TX.length}件${ms.length?`（${ymLabel(ms[0])}〜${ymLabel(ms[ms.length-1])}）`:''}。データはこの端末の中だけに保存されています。`;
+  drawCats();
+}
+$('bkExport').onclick=()=>{
+  const data={app:'kakeibo-nenkin',v:1,exported:new Date().toISOString(),tx:TX,cats:CATS,nenkin:state,scenarios:store.get('scenarios',[]),kbOpt};
+  download(`kakeibo-nenkin-backup-${dstamp()}.json`,JSON.stringify(data),'application/json'); toast('書き出しました');
+};
+$('bkImport').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f)return;
+  try{
+    const d=JSON.parse(await f.text()); if(d.app!=='kakeibo-nenkin'||!Array.isArray(d.tx))throw 0;
+    if(!confirm(`バックアップ（明細${d.tx.length}件）を読み込みます。今の明細・設定は置き換わります。よろしいですか？`))return;
+    await tclear(); for(const t of d.tx)await tput(t);
+    if(Array.isArray(d.cats)&&d.cats.length){CATS=d.cats;saveCats()}
+    if(d.nenkin){state=Object.assign({},DEF,d.nenkin);store.set('nenkin',state);toForm()}
+    if(Array.isArray(d.scenarios))store.set('scenarios',d.scenarios);
+    if(d.kbOpt){kbOpt=Object.assign(kbOpt,d.kbOpt);saveKbOpt()}
+    await reload(); refreshTab(); toast('読み込みました');
+  }catch(err){alert('このファイルは読み込めませんでした。\nこのアプリで書き出したバックアップを選んでください。')}
+};
+$('kbImport').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f)return;
+  try{
+    const d=JSON.parse(await f.text()); if(!Array.isArray(d.tx))throw 0;
+    const src=d.tx.filter(t=>t&&t.date&&(t.type==='income'||t.type==='expense')&&+t.amount>0&&t.category!=='カード引落'); // カード引落は明細側と二重になるため除く
+    if(!src.length){alert('取り込める収入・支出の明細がありませんでした。');return}
+    const have=new Set(TX.map(t=>t.srcId).filter(Boolean)); let n=0;
+    // 元の家計簿のカテゴリ色・名前を引き継ぐ
+    const colors={}; (d.meta||[]).forEach(m=>{if(m&&m.k==='catCustom'&&m.v&&m.v.colors)Object.assign(colors,m.v.colors)});
+    for(const t of src){
+      const sid='kb:'+(t.id??(t.date+'|'+t.amount+'|'+(t.counterparty||'')));
+      if(have.has(sid))continue;
+      const cat=t.category||(t.type==='income'?'その他収入':'その他支出');
+      if(!CATS.some(c=>c.name===cat))CATS.push({name:cat,type:t.type,color:colors[cat]||'#9AA0A6'});
+      await tput({id:newId(),srcId:sid,date:String(t.date).slice(0,10),amount:Math.abs(Math.round(+t.amount)),type:t.type,category:cat,who:t.counterparty||'',memo:t.memo||'',ts:Date.now()+n});
+      n++;
+    }
+    saveCats(); await reload(); refreshTab();
+    alert(n?`${n}件の明細を取り込みました。`:'新しく取り込む明細はありませんでした（取込済みです）。');
+  }catch(err){alert('「わが家の家計簿」のバックアップとして読み込めませんでした。')}
+};
+$('wipeBtn').onclick=async()=>{
+  if(!confirm('明細・カテゴリ・年金見通しの入力を、すべて消します。元には戻せません。よろしいですか？'))return;
+  if(!confirm('本当に消しますか？（先にバックアップを書き出すことをおすすめします）'))return;
+  await tclear(); ['cats','nenkin','scenarios','kbOpt'].forEach(k=>{try{localStorage.removeItem(NS+k)}catch(e){}});
+  CATS=DEFAULT_CATS.map(c=>({...c})); state=JSON.parse(JSON.stringify(DEF)); kbOpt={auto:false,months:12,pension:false,other:false,buckets:{}};
+  await reload(); toForm(); refreshTab(); toast('消しました');
+};
+
+/* ---------- PWA ---------- */
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-block'});
+$('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- 起動 ---------- */
+(async()=>{
+  try{await openDB();await reload()}catch(e){alert('この端末ではデータを保存できません（プライベートブラウズでは使えないことがあります）。')}
+  toForm();
+  showTab(['home','list','nenkin','settings'].includes(curTab)?curTab:'home');
+})();
+})();
+</script>
+</body>
+</html>
