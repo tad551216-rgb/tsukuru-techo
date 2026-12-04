@@ -195,6 +195,16 @@ tr.zero td{background:var(--shu-l)}
 .catrow .nm{flex:1}
 .catrow input[type=color]{width:34px; height:30px; padding:0; border:1px solid var(--line); border-radius:6px; background:#fff}
 #installBtn{display:none}
+.prog{height:12px; background:#F1ECDF; border-radius:7px; overflow:hidden; margin-top:8px; border:1px solid var(--line)}
+.prog>i{display:block; height:100%; background:var(--ok); border-radius:7px}
+.prog>i.over{background:var(--shu)}
+.progmeta{display:flex; justify-content:space-between; font-size:.8rem; color:var(--sub); margin-top:4px}
+.ttbl .r{display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px solid #EEE9DC; font-size:.88rem}
+.ttbl .r span:last-child{font-variant-numeric:tabular-nums; white-space:nowrap}
+.ttbl .r.sum{font-weight:700; border-bottom:2px solid var(--ai)}
+.medbox{background:#F4F8FB; border:1px dashed var(--ai); border-radius:10px; padding:10px 12px; margin-bottom:12px}
+.medbox .frow{margin-bottom:8px}
+.bigfuru{font-size:2rem; font-weight:800; color:var(--ok); letter-spacing:.02em; font-variant-numeric:tabular-nums}
 .helpbtn{margin-left:auto; flex:none; background:#fff; color:var(--ai); border:2px solid var(--shu); border-radius:999px; padding:5px 12px; font-family:inherit; font-size:.85rem; font-weight:700; display:flex; align-items:center; gap:4px}
 .helpbtn .q{display:inline-grid; place-items:center; width:1.3em; height:1.3em; border-radius:50%; background:var(--shu); color:#fff; font-size:.8rem}
 .help h3{display:flex; align-items:center; gap:8px}
@@ -414,6 +424,86 @@ footer a{color:var(--ai)}
   </p>
 </section>
 
+<!-- ================= 控除（ふるさと納税・医療費） ================= -->
+<section class="tab" id="tab-koujo">
+  <div class="monthnav">
+    <button id="kPrev" aria-label="前の年">‹</button>
+    <div class="label" id="kYear"></div>
+    <button id="kNext" aria-label="次の年">›</button>
+  </div>
+
+  <section class="card">
+    <h2>ふるさと納税の上限（目安）</h2>
+    <div class="hint" style="margin-top:0">自己負担2,000円で済む寄附の上限です</div>
+    <div class="bigfuru" id="fLimit">―</div>
+    <div class="prog"><i id="fBar" style="width:0"></i></div>
+    <div class="progmeta"><span id="fDone"></span><span id="fRest"></span></div>
+    <p class="hint" id="fNote"></p>
+  </section>
+
+  <details class="card" id="kInputs" open>
+    <summary><h2>収入と控除の入力</h2></summary>
+    <p class="hint" style="margin-top:0">源泉徴収票・年金の源泉徴収票の「支払金額」（引かれる前の額）を入れてください。金額は円です。</p>
+    <div class="grid">
+      <label class="f">公的年金の収入（支払金額）<div class="row"><input type="number" inputmode="numeric" class="kin" id="k_pension" placeholder="例: 2500000"><span class="unit">円</span></div><span class="hint" id="kPenRef"></span></label>
+      <label class="f">給与の収入（支払金額）<div class="row"><input type="number" inputmode="numeric" class="kin" id="k_salary" placeholder="なければ空欄"><span class="unit">円</span></div><span class="hint" id="kSalRef"></span></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="k_age65">その年の12月31日に65歳以上</label>
+    <div class="grid">
+      <label class="f">社会保険料（年金・給与から引かれた額＋国保・介護保険など）<div class="row"><input type="number" inputmode="numeric" class="kin" id="k_shaho"><span class="unit">円</span></div></label>
+      <label class="f">配偶者控除・配偶者特別控除<div class="row"><select class="kin" id="k_spouse">
+        <option value="0">なし</option><option value="380000">配偶者控除 38万円</option><option value="480000">配偶者控除（70歳以上） 48万円</option><option value="330000">配偶者特別控除 33万円</option>
+      </select></div></label>
+      <label class="f">扶養控除（対象の方の合計）<div class="row"><input type="number" inputmode="numeric" class="kin" id="k_fuyo" placeholder="例: 380000"><span class="unit">円</span></div></label>
+      <label class="f">その他の所得控除（iDeCo・障害者控除など）<div class="row"><input type="number" inputmode="numeric" class="kin" id="k_other"><span class="unit">円</span></div></label>
+    </div>
+    <details class="sub">
+      <summary class="hint" style="cursor:pointer">生命保険料・地震保険料（証明書の支払額）</summary>
+      <div class="grid" style="margin-top:6px">
+        <label class="f">新生命保険料<div class="row"><input type="number" inputmode="numeric" class="kin" id="k_sn"><span class="unit">円</span></div></label>
+        <label class="f">旧生命保険料<div class="row"><input type="number" inputmode="numeric" class="kin" id="k_so"><span class="unit">円</span></div></label>
+        <label class="f">介護医療保険料<div class="row"><input type="number" inputmode="numeric" class="kin" id="k_kaigo"><span class="unit">円</span></div></label>
+        <label class="f">新個人年金保険料<div class="row"><input type="number" inputmode="numeric" class="kin" id="k_nn"><span class="unit">円</span></div></label>
+        <label class="f">旧個人年金保険料<div class="row"><input type="number" inputmode="numeric" class="kin" id="k_no"><span class="unit">円</span></div></label>
+        <label class="f">地震保険料<div class="row"><input type="number" inputmode="numeric" class="kin" id="k_jishin"><span class="unit">円</span></div></label>
+        <label class="f">旧長期損害保険料<div class="row"><input type="number" inputmode="numeric" class="kin" id="k_kyuChoki"><span class="unit">円</span></div></label>
+      </div>
+      <p class="hint">控除額は支払額から自動で計算します（新旧の有利な方を判定）。</p>
+    </details>
+    <div class="sub">
+      <label class="f">寄附済みの金額<span class="linked">家計簿</span><div class="row"><input type="number" inputmode="numeric" class="kin" id="k_donOv" placeholder=""><span class="unit">円</span></div><span class="hint" id="kDonRef"></span></label>
+    </div>
+  </details>
+
+  <section class="card">
+    <h2>医療費控除</h2>
+    <div class="ttbl" id="mTbl"></div>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="k_useMed">医療費控除を受ける（ふるさと納税の上限にも反映）</label>
+    <div id="mPersons"></div>
+    <div class="btns" style="margin-top:8px">
+      <select id="mMode" style="flex:1;min-width:200px"><option value="each">1件ずつ（支払日つき）</option><option value="sum">同じ人・病院・区分はまとめて1行に</option></select>
+    </div>
+    <button class="b p w" id="mExport">医療費集計フォーム（Excel）を作る</button>
+    <p class="hint" id="mNote">国税庁の「医療費集計フォーム」に、この年の医療費を書き込んで保存します。確定申告書等作成コーナーやe-Taxでそのまま読み込めます。</p>
+  </section>
+
+  <details class="card">
+    <summary><h2>集計に使うカテゴリ</h2></summary>
+    <div class="grid">
+      <label class="f">医療費のカテゴリ<div class="row"><select id="k_medCat"></select></div></label>
+      <label class="f">ふるさと納税のカテゴリ<div class="row"><select id="k_donCat"></select></div></label>
+    </div>
+    <p class="hint">カテゴリの名前を変えたときなどは、ここで選び直してください。</p>
+  </details>
+
+  <details class="card">
+    <summary><h2>計算の内訳</h2></summary>
+    <div class="ttbl" id="kTbl"></div>
+  </details>
+
+  <p class="note">※ 令和8年度税制改正まで反映した<b>概算</b>です。ふるさと納税の上限は住民税所得割から求めた目安で、実際の上限とは差が出ることがあります。余裕をもって寄附してください。医療費控除を受ける年は確定申告が必要になり、ワンストップ特例は使えません（寄附も確定申告に書きます）。最終確認は国税庁「確定申告書等作成コーナー」で行ってください。</p>
+</section>
+
 <!-- ================= 設定 ================= -->
 <section class="tab" id="tab-settings">
   <div class="card">
@@ -460,13 +550,14 @@ footer a{color:var(--ai)}
 </section>
 </main>
 
-<footer><a href="https://tad551216-rgb.github.io/tsukuru-techo/kurashi.html">つくる手帖 くらしの手帖</a> ── 家計簿 手入力版 v2</footer>
+<footer><a href="https://tad551216-rgb.github.io/tsukuru-techo/kurashi.html">つくる手帖 くらしの手帖</a> ── 家計簿 手入力版 v3</footer>
 
 <button class="fab" id="fab" aria-label="記入する">＋</button>
 <nav class="tabbar" id="tabbar">
   <button data-tab="home"><span class="ic">◉</span>ホーム</button>
   <button data-tab="list"><span class="ic">≣</span>明細</button>
   <button data-tab="nenkin"><span class="ic">⌒</span>年金</button>
+  <button data-tab="koujo"><span class="ic">¥</span>控除</button>
   <button data-tab="settings"><span class="ic">⚙</span>設定</button>
 </nav>
 <div id="modalRoot"></div>
@@ -552,7 +643,7 @@ function showTab(t){
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
   document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   $('fab').style.display=(t==='home'||t==='list')?'':'none';
-  if(t==='home')renderHome(); else if(t==='list')renderList(); else if(t==='nenkin')update(); else renderSettings();
+  if(t==='home')renderHome(); else if(t==='list')renderList(); else if(t==='nenkin')update(); else if(t==='koujo')renderKoujo(); else renderSettings();
   window.scrollTo(0,0);
 }
 document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -675,6 +766,12 @@ function openEdit(t){
     <div class="frow"><label>カテゴリ</label><div class="chips" id="eCats"></div></div>
     <div class="frow"><label>日付</label><input type="date" id="eDate" value="${defDate}"></div>
     <div class="frow"><label>内容・お店（任意）</label><input type="text" id="eWho" value="${esc(t?t.who:'')}" placeholder="例: ○○スーパー" list="whoList"><datalist id="whoList">${[...new Set(TX.map(x=>x.who).filter(Boolean))].slice(0,80).map(w=>`<option value="${esc(w)}">`).join('')}</datalist></div>
+    <div class="medbox" id="eMed" hidden>
+      <div class="hint" style="margin:0 0 6px">医療費控除のための項目（確定申告の集計フォームに使います）</div>
+      <div class="frow"><label>医療を受けた人</label><input type="text" id="ePatient" list="patList" value="${esc(t&&t.patient?t.patient:'')}" placeholder="本人"><datalist id="patList">${koujoPersons().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+      <div class="frow"><label>区分</label><select id="eKubun"><option value="">自動（お店の名前から判定）</option>${KUBUN.map(k=>`<option${t&&t.kubun===k?' selected':''}>${k}</option>`).join('')}</select></div>
+      <div class="frow"><label>保険などで補てんされる金額（あれば）</label><input type="number" inputmode="numeric" id="eHoten" value="${t&&t.hoten?t.hoten:''}" placeholder="0"></div>
+    </div>
     <div class="frow"><label>メモ（任意）</label><input type="text" id="eMemo" value="${esc(t?t.memo:'')}"></div>
     ${isNew?`<label class="chk"><input type="checkbox" id="eCont"${store.get('cont',false)?' checked':''}>続けて書きとめる</label>`:''}
     <div class="btns"><button class="b p w" id="eSave">${isNew?'書きとめる':'直す'}</button></div>
@@ -685,6 +782,7 @@ function openEdit(t){
     if(!list.some(c=>c.name===cat))cat=list[0]?list[0].name:'';
     $('eCats').innerHTML=list.map(c=>`<button class="chip${c.name===cat?' on':''}" data-c="${esc(c.name)}"><span class="dot" style="background:${c.color}"></span>${esc(c.name)}</button>`).join('');
     $('eCats').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.c;drawCats()});
+    $('eMed').hidden=!(type==='expense'&&cat===koujo.medCat);
   }
   $('eSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{type=b.dataset.t;cat='';drawSeg();drawCats()});
   drawSeg(); drawCats();
@@ -703,6 +801,12 @@ function openEdit(t){
     if(!d){alert('日付を入れてください');return}
     if(!cat){alert('カテゴリを選んでください');return}
     const o={id:t?t.id:newId(),date:d,amount:amt,type,category:cat,who:$('eWho').value.trim(),memo:$('eMemo').value.trim(),ts:t?t.ts:Date.now()};
+    if(t&&t.srcId)o.srcId=t.srcId;
+    if(type==='expense'&&cat===koujo.medCat){
+      const pt=$('ePatient').value.trim(); if(pt){o.patient=pt;koujoAddPerson(pt)}
+      if($('eKubun').value)o.kubun=$('eKubun').value;
+      const ho=parseAmt($('eHoten').value); if(ho>0)o.hoten=Math.min(ho,amt);
+    }
     await tput(o); await reload(); store.set('lastType',type);
     if(isNew&&$('eCont').checked){store.set('cont',true);toast('書きとめました');openEdit(null);$('eDate').value=d;refreshTab();return}
     if(isNew)store.set('cont',false);
@@ -713,7 +817,7 @@ function openEdit(t){
     $('eDup').onclick=async()=>{await tput({...t,id:newId(),date:today(),ts:Date.now()});await reload();closeModal();toast('今日の日付で追加しました');refreshTab()};
   }
 }
-function refreshTab(){if(curTab==='home')renderHome();else if(curTab==='list')renderList();else if(curTab==='nenkin')update();else renderSettings()}
+function refreshTab(){if(curTab==='home')renderHome();else if(curTab==='list')renderList();else if(curTab==='nenkin')update();else if(curTab==='koujo')renderKoujo();else renderSettings()}
 
 /* =========================================================
    年金生活シミュレーション（nenkin-sim v2 を組み込み）
@@ -995,6 +1099,222 @@ $('resetBtn').onclick=()=>{if(confirm('見通しの入力を初期値に戻し�
 let rz; window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(curTab==='nenkin')update()},150)});
 
 /* =========================================================
+   控除：ふるさと納税の上限 ＋ 医療費控除（集計フォーム出力）
+   税制の表は「わが家の家計簿」の申告タブと同じもの（年度別テーブル）
+   ========================================================= */
+const TAX_RULES={
+  r2_6:{label:'令和2〜6年分',salary:[[1625000,0,550000],[1800000,0.4,-100000],[3600000,0.3,80000],[6600000,0.2,440000],[8500000,0.1,1100000],[Infinity,0,1950000]],
+    base:[[24000000,480000],[24500000,320000],[25000000,160000],[Infinity,0]]},
+  r7:{label:'令和7年分',salary:[[1900000,0,650000],[3600000,0.3,80000],[6600000,0.2,440000],[8500000,0.1,1100000],[Infinity,0,1950000]],
+    base:[[1320000,950000],[3360000,880000],[4890000,680000],[6550000,630000],[23500000,580000],[24000000,480000],[24500000,320000],[25000000,160000],[Infinity,0]]},
+  r8_9:{label:'令和8・9年分',salary:[[2200000,0,740000],[3600000,0.3,80000],[6600000,0.2,440000],[8500000,0.1,1100000],[Infinity,0,1950000]],
+    base:[[4890000,1040000],[6550000,670000],[23500000,620000],[24000000,480000],[24500000,320000],[25000000,160000],[Infinity,0]]},
+  r10:{label:'令和10年分以降（現行法・見込み）',salary:[[2033000,0,690000],[3600000,0.3,80000],[6600000,0.2,440000],[8500000,0.1,1100000],[Infinity,0,1950000]],
+    base:[[1320000,990000],[23500000,620000],[24000000,480000],[24500000,320000],[25000000,160000],[Infinity,0]]}
+};
+const rulesFor=y=>y<=2024?TAX_RULES.r2_6:y<=2025?TAX_RULES.r7:y<=2027?TAX_RULES.r8_9:TAX_RULES.r10;
+function salaryIncome(income,R){
+  income=Math.max(0,Math.floor(Number(income)||0)); if(income<=0)return 0;
+  const byMin=Math.max(0,income-R.salary[0][2]); if(income<=R.salary[0][0])return byMin;
+  const A=Math.floor(income/4/1000)*1000;
+  for(let k=1;k<R.salary.length;k++){const [cap,r,a]=R.salary[k];if(income<=cap)return Math.min(byMin,Math.round(A*4*(1-r))-a)}
+  return Math.min(byMin,income-R.salary[R.salary.length-1][2]);
+}
+function pensionDeduction(income,age65){
+  if(income<=0)return 0;
+  if(!age65&&income<=1300000)return 600000;
+  if(age65&&income<=3300000)return 1100000;
+  if(income<=4100000)return income*0.25+275000;
+  if(income<=7700000)return income*0.15+685000;
+  if(income<=10000000)return income*0.05+1455000;
+  return 1955000;
+}
+function baseDeduction(g,R){for(const [cap,d] of R.base)if(g<=cap)return d;return 0}
+function seihoCalc(p){
+  const nw=x=>x<=0?0:x<=20000?x:x<=40000?x/2+10000:x<=80000?x/4+20000:40000;
+  const od=x=>x<=0?0:x<=25000?x:x<=50000?x/2+12500:x<=100000?x/4+25000:50000;
+  const br=(n,o)=>Math.max(Math.min(40000,nw(n)+od(o)),od(o));
+  return Math.min(120000,Math.floor(br(p.sn,p.so)+nw(p.kaigo)+br(p.nn,p.no)));
+}
+function jishinCalc(j,kyu){const a=Math.min(50000,j),k=kyu<=0?0:kyu<=10000?kyu:kyu<=20000?kyu/2+5000:15000;return Math.min(50000,Math.floor(a+k))}
+function taxRate(k){
+  if(k<=0)return [0,0];
+  const T=[[1950000,.05,0],[3300000,.10,97500],[6950000,.20,427500],[9000000,.23,636000],[18000000,.33,1536000],[40000000,.40,2796000],[Infinity,.45,4796000]];
+  for(const [lim,r,d] of T)if(k<lim)return [Math.max(0,Math.floor(k*r-d)),r];
+}
+const KUBUN=['診療・治療','医薬品購入','介護保険サービス','その他の医療費'];
+function kubunOf(t){
+  if(t.kubun)return t.kubun;
+  const h=String(t.who||'').normalize('NFKC');
+  if(/薬局|ドラッグ|薬品|ファーマシー|ウエルシア|スギ薬|マツモト|ココカラ/.test(h))return '医薬品購入';
+  if(/介護|デイサービス|ヘルパー/.test(h))return '介護保険サービス';
+  return '診療・治療';
+}
+let koujo=Object.assign({medCat:'医療・薬',donCat:'寄附・ふるさと納税',persons:['本人'],mode:'each',years:{}},store.get('koujo',{}));
+const saveKoujo=()=>store.set('koujo',koujo);
+const koujoPersons=()=>koujo.persons&&koujo.persons.length?koujo.persons:['本人'];
+function koujoAddPerson(n){if(!koujo.persons.includes(n)){koujo.persons.push(n);saveKoujo()}}
+let kY=(()=>{const d=new Date();return d.getMonth()<3?d.getFullYear()-1:d.getFullYear()})(); // 1〜3月は前年分（申告の時期）
+const KF=['salary','pension','shaho','spouse','fuyo','other','sn','so','kaigo','nn','no','jishin','kyuChoki','donOv'];
+function kVals(y){
+  const prev=koujo.years[y-1]||{};
+  return Object.assign({age65:prev.age65!==false,useMed:prev.useMed!==false,
+    // 前年の入力があれば、収入・社会保険料などは前年の値を下書きに使う
+    pension:prev.pension||'',salary:prev.salary||'',shaho:prev.shaho||'',spouse:prev.spouse||'0',fuyo:prev.fuyo||'',other:prev.other||'',
+    sn:prev.sn||'',so:prev.so||'',kaigo:prev.kaigo||'',nn:prev.nn||'',no:prev.no||'',jishin:prev.jishin||'',kyuChoki:prev.kyuChoki||''},koujo.years[y]||{});
+}
+function medTx(y){return TX.filter(t=>t.type==='expense'&&t.category===koujo.medCat&&t.date.startsWith(String(y))).sort((a,b)=>a.date.localeCompare(b.date))}
+function yearAgg(y){
+  let med=0,hoten=0,don=0,penNet=0,salNet=0; const ys=String(y);
+  TX.forEach(t=>{if(!t.date.startsWith(ys))return;
+    if(t.type==='expense'){if(t.category===koujo.medCat){med+=t.amount;hoten+=t.hoten||0}if(t.category===koujo.donCat)don+=t.amount}
+    else{if(t.category.includes('年金'))penNet+=t.amount;else if(t.category.includes('給与'))salNet+=t.amount}});
+  return {med,hoten,don,penNet,salNet};
+}
+function computeKoujo(y,v,agg){
+  const n=x=>Number(x)||0, R=rulesFor(y);
+  const salary=n(v.salary), pension=n(v.pension);
+  let salInc=salaryIncome(salary,R);
+  const penInc=Math.max(0,pension-Math.floor(pensionDeduction(pension,v.age65!==false)));
+  const adj=(salary>0&&pension>0)?Math.max(0,Math.min(salInc,100000)+Math.min(penInc,100000)-100000):0; // 所得金額調整控除
+  salInc=Math.max(0,salInc-adj);
+  const gokei=salInc+penInc;
+  const medNet=Math.max(0,agg.med-agg.hoten);
+  const medLine=Math.min(100000,Math.floor(gokei*0.05));
+  const medDedCalc=Math.max(0,Math.min(2000000,medNet-medLine));
+  const medDed=v.useMed?medDedCalc:0;
+  const seiho=seihoCalc({sn:n(v.sn),so:n(v.so),kaigo:n(v.kaigo),nn:n(v.nn),no:n(v.no)});
+  const jishin=jishinCalc(n(v.jishin),n(v.kyuChoki));
+  const spouse=n(v.spouse), fuyo=n(v.fuyo), other=n(v.other), shaho=n(v.shaho);
+  const kiso=baseDeduction(gokei,R);
+  const don=(v.donOv!==''&&v.donOv!=null)?n(v.donOv):agg.don;
+  const donDed=don>2000?Math.max(0,Math.min(don,Math.floor(gokei*0.4))-2000):0;
+  const dedTotal=shaho+medDed+seiho+jishin+spouse+fuyo+other+kiso;
+  const kazei=Math.max(0,Math.floor((gokei-dedTotal)/1000)*1000);
+  const [tax0,rate]=taxRate(kazei);
+  // 住民税の所得割（概算）：基礎控除43万・生保は最大7万・地震は1/2で最大2.5万・配偶者33万・扶養は38→33万相当
+  const jDed=shaho+medDed+Math.min(seiho,70000)+Math.min(Math.floor(jishin/2),25000)+(spouse>0?330000:0)+Math.round(fuyo*33/38)+other+430000;
+  const jKazei=Math.max(0,Math.floor((gokei-jDed)/1000)*1000);
+  const jWari=Math.max(0,Math.floor(jKazei*0.10)-2500);
+  const limit=jWari>0?Math.floor(jWari*0.2/(0.9-rate*1.021))+2000:0;
+  return {R,salInc,penInc,adj,gokei,medNet,medLine,medDedCalc,medDed,seiho,jishin,spouse,fuyo,other,shaho,kiso,dedTotal,kazei,tax0,rate,jKazei,jWari,limit,don,donDed};
+}
+$('kPrev').onclick=()=>{kY--;renderKoujo()};
+$('kNext').onclick=()=>{kY++;renderKoujo()};
+function renderKoujo(){
+  $('kYear').textContent=kY+'年分（令和'+(kY-2018)+'年分）';
+  const v=kVals(kY), agg=yearAgg(kY);
+  KF.forEach(k=>{const el=$('k_'+k);if(document.activeElement!==el)el.value=v[k]??''});
+  $('k_age65').checked=v.age65!==false; $('k_useMed').checked=v.useMed!==false;
+  const opts=(sel)=>CATS.filter(c=>c.type==='expense').map(c=>`<option${c.name===sel?' selected':''}>${esc(c.name)}</option>`).join('');
+  $('k_medCat').innerHTML=opts(koujo.medCat); $('k_donCat').innerHTML=opts(koujo.donCat);
+  $('kPenRef').textContent=agg.penNet?`参考：家計簿の年金の振込（手取り） ${yen(agg.penNet)}`:'';
+  $('kSalRef').textContent=agg.salNet?`参考：家計簿の給与の振込（手取り） ${yen(agg.salNet)}`:'';
+  $('k_donOv').placeholder=String(agg.don);
+  $('kDonRef').textContent=`家計簿の「${koujo.donCat}」の${kY}年の合計 ${yen(agg.don)}。別の金額にしたいときだけ入力。`;
+  $('mMode').value=koujo.mode||'each';
+  drawKoujo(v,agg);
+}
+function drawKoujo(v,agg){
+  const r=computeKoujo(kY,v,agg);
+  const noInc=!(Number(v.pension)>0||Number(v.salary)>0);
+  if(noInc){$('fLimit').textContent='収入を入れてください';$('fLimit').style.fontSize='1.2rem'}
+  else{$('fLimit').style.fontSize='';$('fLimit').textContent=r.limit>0?'約 '+yen(r.limit):'寄附のメリットはほぼありません'}
+  const pc=r.limit>0?Math.min(100,r.don/r.limit*100):0;
+  $('fBar').style.width=pc+'%'; $('fBar').className=r.don>r.limit&&r.limit>0?'over':'';
+  $('fDone').textContent=`寄附済み ${yen(r.don)}`;
+  $('fRest').textContent=r.limit>0?(r.don>r.limit?`上限を ${yen(r.don-r.limit)} 超えています`:`残り ${yen(r.limit-r.don)}`):'';
+  $('fNote').textContent=noInc?'下の「収入と控除の入力」に、年金・給与の支払金額を入れると計算します。'
+    :r.limit<=0?'住民税の所得割がかからない見込みのため、寄附しても税金はほとんど戻りません。'
+    :`住民税所得割の概算 ${yen(r.jWari)}・所得税の税率 ${Math.round(r.rate*100)}% から計算しています。${v.useMed&&r.medDed>0?'医療費控除を受ける前提です（受けると上限は少し下がります）。':''}`;
+  // 医療費
+  const meds=medTx(kY);
+  const row=(k,val,c)=>`<div class="r ${c||''}"><span>${k}</span><span>${val}</span></div>`;
+  $('mTbl').innerHTML=meds.length?[
+    row(`${kY}年に支払った医療費（${meds.length}件）`,yen(agg.med)),
+    agg.hoten?row('保険などで補てんされる金額','−'+yen(agg.hoten)):'',
+    row(noInc?'差し引く額（10万円 または 所得の5%）':`差し引く額（${r.medLine===100000?'10万円':'所得の5%'}）`,'−'+yen(r.medLine)),
+    row('医療費控除の額（見込み）',yen(r.medDedCalc),'sum')].join('')
+    :`<div class="empty" style="padding:12px">${kY}年の「${esc(koujo.medCat)}」の明細はまだありません。</div>`;
+  const byP={}; meds.forEach(t=>{const p=t.patient||'本人';byP[p]=(byP[p]||0)+t.amount});
+  $('mPersons').innerHTML=Object.keys(byP).length>1?`<p class="hint">受けた人ごと：${Object.entries(byP).map(([p,a])=>`${esc(p)} ${yen(a)}`).join('／')}</p>`:'';
+  $('mExport').disabled=!meds.length; $('mExport').style.opacity=meds.length?1:.5;
+  if(meds.length&&r.medDedCalc<=0&&!noInc)$('mNote').textContent='今のところ、差し引く額を超えていないため医療費控除は受けられない見込みです（集計フォームは作れます）。';
+  else $('mNote').textContent='国税庁の「医療費集計フォーム」に、この年の医療費を書き込んで保存します。確定申告書等作成コーナーやe-Taxでそのまま読み込めます。';
+  // 内訳
+  $('kTbl').innerHTML=[
+    row('年金の雑所得',yen(r.penInc)), Number(v.salary)>0?row('給与所得'+(r.adj?`（調整控除 ${yen(r.adj)} 後）`:''),yen(r.salInc)):'',
+    row('合計所得金額',yen(r.gokei),'sum'),
+    row('社会保険料控除',yen(r.shaho)), r.seiho?row('生命保険料控除',yen(r.seiho)):'', r.jishin?row('地震保険料控除',yen(r.jishin)):'',
+    r.medDed?row('医療費控除',yen(r.medDed)):'', r.spouse?row('配偶者（特別）控除',yen(r.spouse)):'', r.fuyo?row('扶養控除',yen(r.fuyo)):'', r.other?row('その他の控除',yen(r.other)):'',
+    row('基礎控除（所得税）',yen(r.kiso)), row('所得控除の合計',yen(r.dedTotal),'sum'),
+    row('所得税の課税所得',yen(r.kazei)), row('所得税（復興税を除く）',yen(r.tax0)), row('所得税の税率',Math.round(r.rate*100)+'%'),
+    row('住民税の課税所得（概算）',yen(r.jKazei)), row('住民税 所得割（概算）',yen(r.jWari),'sum'),
+    r.donDed?row('寄附金控除（所得税・参考）',yen(r.donDed)):''
+  ].join('')+`<p class="hint">適用税制：${r.R.label}</p>`;
+}
+function saveKVals(){
+  const v=kVals(kY);
+  KF.forEach(k=>v[k]=$('k_'+k).value);
+  v.age65=$('k_age65').checked; v.useMed=$('k_useMed').checked;
+  koujo.years[kY]=v; saveKoujo(); drawKoujo(v,yearAgg(kY));
+}
+document.querySelectorAll('.kin').forEach(el=>el.addEventListener('input',saveKVals));
+$('k_age65').onchange=saveKVals; $('k_useMed').onchange=saveKVals;
+$('k_medCat').onchange=()=>{koujo.medCat=$('k_medCat').value;saveKoujo();renderKoujo()};
+$('k_donCat').onchange=()=>{koujo.donCat=$('k_donCat').value;saveKoujo();renderKoujo()};
+$('mMode').onchange=()=>{koujo.mode=$('mMode').value;saveKoujo()};
+
+function loadScriptOnce(src,g){
+  if(window[g])return Promise.resolve();
+  return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src+' を読み込めませんでした（通信をご確認ください）'));document.head.appendChild(s)});
+}
+async function exportIryouhi(){
+  const y=kY, meds=medTx(y), btn=$('mExport'), note=$('mNote');
+  if(!meds.length)return;
+  // 行データ：1件ずつ／同じ人・病院・区分でまとめる
+  let rows=meds.map(t=>({p:t.patient||'本人',h:t.who||'(名称未入力)',k:kubunOf(t),a:t.amount,ho:t.hoten||0,d:t.date}));
+  if(koujo.mode==='sum'){
+    const m=new Map(); rows.forEach(r=>{const key=r.p+'|'+r.h+'|'+r.k;const o=m.get(key);if(o){o.a+=r.a;o.ho+=r.ho}else m.set(key,{...r,d:''})});
+    rows=[...m.values()];
+  }
+  if(rows.length>995){alert('集計フォームに書ける行数（995行）を超えています。「まとめて1行に」を選んでください。');return}
+  try{
+    btn.disabled=true; btn.textContent='作成中…';
+    await loadScriptOnce('jszip.min.js','JSZip');
+    await loadScriptOnce('template_iryouhi.b64.js','IRYOUHI_TEMPLATE_B64');
+    const bin=atob(window.IRYOUHI_TEMPLATE_B64), buf=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+    // xlsx(zip)を開き、シートのXMLに値だけを書き込む（書式・罫線・列幅は国税庁のフォームのまま）
+    const zip=await window.JSZip.loadAsync(buf);
+    let xml=await zip.file('xl/worksheets/sheet1.xml').async('string');
+    const x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const KCOL={'診療・治療':'D','医薬品購入':'E','介護保険サービス':'F','その他の医療費':'G'};
+    const cell=(addr,inner,isStr)=>{xml=xml.replace(new RegExp('<c r="'+addr+'"([^>]*?)/>'),(m,attrs)=>{attrs=attrs.replace(/\s+t="[^"]*"/,'');
+      return isStr?`<c r="${addr}"${attrs} t="inlineStr"><is><t xml:space="preserve">${x(inner)}</t></is></c>`:`<c r="${addr}"${attrs}><v>${inner}</v></c>`})};
+    // 全角10文字・20文字以内の欄に合わせて切る
+    let r=9;
+    for(const o of rows){
+      cell('B'+r,o.p.slice(0,10),true); cell('C'+r,o.h.slice(0,20),true);
+      cell(KCOL[o.k]+r,'該当する',true); cell('H'+r,o.a,false);
+      if(o.ho>0)cell('I'+r,o.ho,false);
+      if(o.d)cell('J'+r,o.d.replace(/-/g,'/'),true);
+      r++;
+    }
+    zip.file('xl/worksheets/sheet1.xml',xml);
+    if(zip.file('xl/calcChain.xml'))zip.remove('xl/calcChain.xml'); // 計算の控えはExcelが作り直す
+    const out=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(out); a.download=`医療費集計フォーム_${y}年分.xlsx`;
+    document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000);
+    const tot=rows.reduce((s,o)=>s+o.a,0), ho=rows.reduce((s,o)=>s+o.ho,0);
+    note.textContent=`${rows.length}行を書き込みました（合計 ${yen(tot)}${ho?`・補てん ${yen(ho)}`:''}）。ダウンロード（iPhoneは「ファイル」アプリ）を確認してください。`;
+    toast('集計フォームを作りました');
+  }catch(err){note.textContent='作れませんでした：'+(err.message||err)}
+  finally{btn.disabled=false;btn.textContent='医療費集計フォーム（Excel）を作る'}
+}
+$('mExport').onclick=exportIryouhi;
+
+/* =========================================================
    設定
    ========================================================= */
 let cmType='expense';
@@ -1011,6 +1331,7 @@ function drawCats(){
       c.name=nn; saveCats();
       for(const t of TX.filter(t=>t.category===n)){t.category=nn;await tput(t)}
       if(kbOpt.buckets[n]){kbOpt.buckets[nn]=kbOpt.buckets[n];delete kbOpt.buckets[n];saveKbOpt()}
+      if(koujo.medCat===n)koujo.medCat=nn; if(koujo.donCat===n)koujo.donCat=nn; saveKoujo();
       await reload(); drawCats(); toast('名前を変えました');
     };
     row.querySelector('[data-a=del]').onclick=()=>{
@@ -1033,7 +1354,7 @@ function renderSettings(){
   drawCats();
 }
 $('bkExport').onclick=()=>{
-  const data={app:'kakeibo-nenkin',v:1,exported:new Date().toISOString(),tx:TX,cats:CATS,nenkin:state,scenarios:store.get('scenarios',[]),kbOpt};
+  const data={app:'kakeibo-nenkin',v:1,exported:new Date().toISOString(),tx:TX,cats:CATS,nenkin:state,scenarios:store.get('scenarios',[]),kbOpt,koujo};
   download(`kakeibo-nenkin-backup-${dstamp()}.json`,JSON.stringify(data),'application/json'); toast('書き出しました');
 };
 $('bkImport').onchange=async e=>{
@@ -1046,6 +1367,7 @@ $('bkImport').onchange=async e=>{
     if(d.nenkin){state=Object.assign({},DEF,d.nenkin);store.set('nenkin',state);toForm()}
     if(Array.isArray(d.scenarios))store.set('scenarios',d.scenarios);
     if(d.kbOpt){kbOpt=Object.assign(kbOpt,d.kbOpt);saveKbOpt()}
+    if(d.koujo){koujo=Object.assign(koujo,d.koujo);saveKoujo()}
     await reload(); refreshTab(); toast('読み込みました');
   }catch(err){alert('このファイルは読み込めませんでした。\nこのアプリで書き出したバックアップを選んでください。')}
 };
@@ -1073,8 +1395,9 @@ $('kbImport').onchange=async e=>{
 $('wipeBtn').onclick=async()=>{
   if(!confirm('明細・カテゴリ・年金見通しの入力を、すべて消します。元には戻せません。よろしいですか？'))return;
   if(!confirm('本当に消しますか？（先にバックアップを書き出すことをおすすめします）'))return;
-  await tclear(); ['cats','nenkin','scenarios','kbOpt'].forEach(k=>{try{localStorage.removeItem(NS+k)}catch(e){}});
+  await tclear(); ['cats','nenkin','scenarios','kbOpt','koujo'].forEach(k=>{try{localStorage.removeItem(NS+k)}catch(e){}});
   CATS=DEFAULT_CATS.map(c=>({...c})); state=JSON.parse(JSON.stringify(DEF)); kbOpt={auto:false,months:12,pension:false,other:false,buckets:{}};
+  koujo={medCat:'医療・薬',donCat:'寄附・ふるさと納税',persons:['本人'],mode:'each',years:{}};
   await reload(); toForm(); refreshTab(); toast('消しました');
 };
 
@@ -1131,6 +1454,22 @@ const HELP={
     <h4>案の保存・印刷</h4>
     <p>「案の保存と書き出し」で、いくつかの案に名前をつけて残せます。A4印刷や表のCSV保存もできます。</p>
     <p class="note">※ 入力した数字から計算した概算です。大切な判断の前には、年金事務所などでご確認ください。</p>`},
+  koujo:{t:'控除（ふるさと納税・医療費）の使いかた',h:`
+    <p>ふるさと納税の上限の目安を計算し、医療費控除の確定申告に使う「医療費集計フォーム（Excel）」を作る画面です。上の <span class="key">‹</span> <span class="key">›</span> で年を切りかえます（1〜3月は前の年が開きます）。</p>
+    <h4>ふるさと納税の上限</h4>
+    <ol>
+      <li>「収入と控除の入力」に、年金（と給与）の源泉徴収票の<b>支払金額</b>を入れます。家計簿の振込額は手取りなので、参考として表示しています。</li>
+      <li>源泉徴収票の「社会保険料等の金額」に、国保・介護保険料などを足して入れます。</li>
+      <li>配偶者控除や生命保険料など、当てはまるものを入れます。</li>
+    </ol>
+    <p>一番上に「自己負担2,000円で済む上限の目安」が出ます。家計簿の「寄附・ふるさと納税」に書きとめた額が「寄附済み」になり、残りがひと目でわかります。</p>
+    <div class="tip">目安なので、上限ぎりぎりではなく少し余裕をもって寄附してください。前の年の入力は、次の年の下書きに自動で使われます。</div>
+    <h4>医療費を書きとめるとき</h4>
+    <p>明細で「医療・薬」を選ぶと、<b>医療を受けた人・区分・補てんされる金額</b>の欄が出ます。家族の分も「受けた人」を変えて書きとめられます。区分は空欄なら、お店の名前（薬局・ドラッグなど）から自動で判定します。</p>
+    <h4>医療費集計フォーム（Excel）を作る</h4>
+    <p>その年の医療費を、国税庁の公式フォームに書き込んで保存します。「確定申告書等作成コーナー」の医療費控除の画面で、このファイルを読み込めば入力の手間がなくなります。件数が多いときは「同じ人・病院・区分はまとめて1行に」を選ぶと短くなります。</p>
+    <div class="tip">医療費控除は、支払った医療費（補てん分を除く）から10万円（所得が200万円未満なら所得の5%）を引いた額です。医療費控除を受ける年は確定申告が必要になり、ふるさと納税のワンストップ特例は使えません。</div>
+    <p class="note">※ 概算です。最終確認は国税庁「確定申告書等作成コーナー」で行ってください。</p>`},
   settings:{t:'設定の使いかた',h:`
     <h4>文字の大きさ</h4>
     <p>小・中・大・特大から選べます。アプリ全体に反映されます。</p>
@@ -1144,7 +1483,7 @@ const HELP={
     <h4>ホーム画面に追加</h4>
     <p>iPhone・iPad は Safari の共有ボタン → 「ホーム画面に追加」。ふつうのアプリのように起動でき、電波がなくても使えます。</p>`}
 };
-const HELP_ORDER=[['home','ホーム'],['list','明細'],['nenkin','年金'],['settings','設定']];
+const HELP_ORDER=[['home','ホーム'],['list','明細'],['nenkin','年金'],['koujo','控除'],['settings','設定']];
 function openHelp(t){
   t=HELP[t]?t:'home';
   showModal(`<div class="help">
@@ -1167,7 +1506,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 (async()=>{
   try{await openDB();await reload()}catch(e){alert('この端末ではデータを保存できません（プライベートブラウズでは使えないことがあります）。')}
   toForm();
-  showTab(['home','list','nenkin','settings'].includes(curTab)?curTab:'home');
+  showTab(['home','list','nenkin','koujo','settings'].includes(curTab)?curTab:'home');
   if(!store.get('helpSeen',false)){store.set('helpSeen',true);openHelp(curTab)}
 })();
 })();

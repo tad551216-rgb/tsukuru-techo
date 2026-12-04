@@ -2,7 +2,7 @@
 // キャッシュ名はアプリ固有の接頭辞にし、同じ github.io の他アプリのキャッシュには触らない。
 // 親のつくる手帖ポータルのワーカーも、この接頭辞 "tt-sub:" のキャッシュには手を出さない。
 const PREFIX = 'tt-sub:kakeibo-nenkin:';
-const CACHE = PREFIX + 'v2';
+const CACHE = PREFIX + 'v3';
 const FILES = ['./', './index.html', './manifest.json', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
