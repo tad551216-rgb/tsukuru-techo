@@ -205,7 +205,7 @@
 <!-- おまけ -->
 <section class="paper tilt-r" id="omake">
   <h2 class="sec mincho"><small>BONUS</small>おまけ：そのほかの道具</h2>
-  <p class="body">柱の三つとは別に、現場のこまごまとした仕事のための道具です。<strong>作業日報</strong>のセットは、LINEで日報を送る運用をそのまま活かして入力と集計をアプリ化したもの。<strong>ヒヤリハット帖</strong>は事故報告と集計、<strong>おかいもの帖</strong>は預り金と買い物のための帖です。いずれも介護・福祉の現場で実際に使われています。</p>
+  <p class="body">柱の三つとは別に、現場のこまごまとした仕事のための道具です。<strong>作業日報</strong>のセットは、LINEで日報を送る運用をそのまま活かして入力と集計をアプリ化したもの。<strong>ヒヤリハット帖</strong>は事故報告と集計、<strong>おかいもの帖</strong>は預り金と買い物のための帖、<strong>勤務表</strong>はスタッフの月間シフトをPDFにする道具です。いずれも介護・福祉の現場で実際に使われています。</p>
   <div class="addnote">
     <span class="t">📲 こちらも、先にホーム画面へ追加してから使います</span>
     <span class="d">手順は<a href="#install">このページの下のほう</a>に書いてあります。</span>
@@ -419,6 +419,13 @@ const OMAKE = [
     items:['預り金の入出金を、確認した職員とともに記録','ほしいものを聞いて予定額で仮おさえ／お店ごとの買い物リスト','商品のバーコードで消し込み。読んだ番号は次から自動で当たります','月ごとの預り金報告を印刷して保護者へ'],
     app:'https://tad551216-rgb.github.io/okaimono/',
     manual:DOCS+'okaimono-manual.pdf'
+  },
+  {
+    name:'勤務表', tag:'シフト・管理者向け', tagClass:'',
+    lead:'スタッフの月間の勤務表をカレンダーで作り、A4横1枚のPDFにして配れる道具。土日祝と長期休暇（春・夏・冬休み）の勤務時間を、自動で切りかえます。',
+    items:['休みの曜日をボタンで指定、日付をタップしてその日だけ出勤・休み・有給・勤務なしに','祝日を自動で判定。長期休暇の期間を入れると、平日も 9:00–18:00 に','有給・勤務なしを期間でまとめて指定／出勤日数と勤務時間を自動集計','複数人・一人用の切りかえ、A4横1枚のPDF保存と印刷'],
+    app:'https://tad551216-rgb.github.io/kinmu/',
+    manual:DOCS+'kinmu-manual.pdf'
   }
 ];
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
