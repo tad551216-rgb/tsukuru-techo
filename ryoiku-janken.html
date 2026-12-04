@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>正直ジャンケン — 個別支援計画のたね</title>
+<meta name="description" content="放課後等デイサービス向け 療育プログラム。宣言カードで出す手を予告し、1分間の心の揺さぶり合いのあとで本番。ウソも可、ただし正直に勝つほうが高得点。相手の気持ちを読む力・作戦を決める力・勝ち負けを受け入れる力を段階的に。タブレット版ミニゲーム、ルールシート、記録、個別支援計画の記載例、保護者への連絡文例まで。">
+<style>
+
+  :root{
+    --ink:#1B2A4A; --ink-soft:#3A4A66; --paper:#F3F1EA; --paper-2:#ECE9DF;
+    --line:#D8D3C4; --line-strong:#B9B2A0; --accent:#C2603A; --accent-deep:#9F4A2B;
+    --muted:#7A7567; --grid:#E3DFD3; --green:#3D6B52;
+    --cork:#BE9263; --note:#FAF8F2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    line-height:1.9; -webkit-font-smoothing:antialiased;
+    background-color:var(--cork);
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(255,245,225,.18), rgba(255,255,255,0) 60%),
+      radial-gradient(rgba(90,60,30,.30) 1.2px, rgba(255,255,255,0) 1.7px),
+      radial-gradient(rgba(60,40,20,.22) 1px, rgba(255,255,255,0) 1.5px),
+      radial-gradient(rgba(255,240,210,.20) 1px, rgba(255,255,255,0) 1.5px);
+    background-size: 100% 100%, 9px 9px, 13px 13px, 17px 17px;
+    background-position: 0 0, 0 0, 4px 6px, 7px 3px;
+    background-attachment: fixed, scroll, scroll, scroll;
+  }
+  .mincho{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; }
+  .wrap{ max-width:880px; margin:0 auto; padding:0 22px; }
+  header.site{ border-bottom:1px solid var(--line); background:rgba(243,241,234,.92);
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+  .site-inner{ display:flex; align-items:center; justify-content:space-between; padding:12px 0; }
+  .brand{ text-decoration:none; color:var(--ink); font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-weight:600; font-size:19px; white-space:nowrap; }
+  .site-nav{ display:flex; gap:16px; }
+  .site-nav a{ color:var(--ink-soft); text-decoration:none; font-weight:400; font-size:13px; letter-spacing:.04em; }
+  .site-nav a:hover{ color:var(--accent-deep); }
+
+  .head{ padding:52px 0 20px; text-align:center; }
+  .head .eyebrow{ font-size:12px; letter-spacing:.26em; color:var(--accent-deep); font-weight:700; }
+  .head h1{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-weight:600;
+    font-size:34px; letter-spacing:.10em; margin:10px 0 6px; color:var(--paper);
+    text-shadow:0 1px 0 rgba(0,0,0,.18); }
+  .head .lede{ color:#FBF7EE; font-size:14.5px; max-width:600px; margin:0 auto; text-shadow:0 1px 2px rgba(80,50,20,.35); }
+
+  .paper{
+    background:var(--note); border:1px solid var(--line); border-radius:8px;
+    box-shadow:0 6px 16px rgba(60,40,15,.22), 0 1px 0 rgba(255,255,255,.5) inset;
+    padding:26px 24px; margin:26px 0; position:relative;
+  }
+  .paper::before{
+    content:""; position:absolute; top:-9px; left:50%; transform:translateX(-50%);
+    width:14px; height:14px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #E8875A, var(--accent-deep) 70%);
+    box-shadow:0 2px 4px rgba(0,0,0,.35);
+  }
+  .paper.tilt-l{ transform:rotate(-.4deg); }
+  .paper.tilt-r{ transform:rotate(.35deg); }
+  h2.sec{
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-weight:600; font-size:21px;
+    letter-spacing:.08em; margin-bottom:14px; padding-left:12px;
+    border-left:4px solid var(--accent); color:var(--ink);
+  }
+  h2.sec small{ display:block; font-size:11px; letter-spacing:.22em; color:var(--accent-deep);
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; font-weight:700; margin-bottom:2px; border:none; }
+  p.body{ font-size:14.5px; color:var(--ink-soft); margin:10px 0; }
+  p.body b{ color:var(--ink); }
+
+  .promise{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:16px; }
+  @media(max-width:640px){ .promise{ grid-template-columns:1fr; } }
+  .promise .p{
+    background:var(--paper); border:1px dashed var(--line-strong); border-radius:8px;
+    padding:14px 12px; text-align:center;
+  }
+  .promise .p .ic{ font-size:26px; }
+  .promise .p .t{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-weight:600; font-size:15px; margin:4px 0 2px; }
+  .promise .p .d{ font-size:12px; color:var(--muted); line-height:1.7; }
+
+  .flow{ counter-reset:step; margin-top:8px; }
+  .flow .st{
+    display:flex; gap:12px; padding:11px 4px; border-bottom:1px dashed var(--line);
+    align-items:flex-start;
+  }
+  .flow .st:last-child{ border-bottom:none; }
+  .flow .st::before{
+    counter-increment:step; content:counter(step);
+    flex:none; width:26px; height:26px; border-radius:50%; background:var(--ink);
+    color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center;
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif; margin-top:3px;
+  }
+  .flow .st .tt{ font-weight:700; font-size:14px; }
+  .flow .st .tt .app{ color:var(--accent-deep); font-size:12px; margin-left:6px; }
+  .flow .st .dd{ font-size:13px; color:var(--ink-soft); }
+
+  .appcard{
+    background:var(--paper); border:1px solid var(--line); border-radius:8px;
+    padding:18px 16px; margin:16px 0;
+  }
+  .appcard .top{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .appcard .nm{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-weight:600; font-size:19px; letter-spacing:.06em; }
+  .appcard .tag{ font-size:11px; font-weight:700; color:#fff; background:var(--accent);
+    border-radius:999px; padding:1px 9px; letter-spacing:.04em; }
+  .appcard .tag.g{ background:var(--green); }
+  .appcard .lead{ font-size:13.5px; color:var(--ink-soft); margin:8px 0 10px; }
+  .appcard ul{ margin:0 0 12px 2px; list-style:none; }
+  .appcard li{ font-size:13px; color:var(--ink-soft); padding-left:16px; position:relative; margin:3px 0; }
+  .appcard li::before{ content:"・"; position:absolute; left:0; color:var(--accent-deep); font-weight:700; }
+  .links{ display:flex; flex-wrap:wrap; gap:8px; }
+  .lbtn{
+    display:inline-block; text-decoration:none; font-size:13px; font-weight:700;
+    border-radius:8px; padding:8px 14px; letter-spacing:.03em;
+  }
+  .lbtn.app{ background:var(--accent); color:#fff; box-shadow:0 2px 0 var(--accent-deep); }
+  .lbtn.app:hover{ background:var(--accent-deep); }
+  .lbtn.doc{ background:#fff; color:var(--ink); border:1.5px solid var(--line-strong); }
+  .lbtn.doc:hover{ border-color:var(--accent); color:var(--accent-deep); }
+  .soon{ font-size:11px; color:var(--muted); }
+
+  .install ol{ margin:6px 0 4px 4px; list-style:none; counter-reset:ins; }
+  .install ol li{ font-size:13.5px; color:var(--ink-soft); padding:6px 0 6px 30px; position:relative; }
+  .install ol li::before{ counter-increment:ins; content:counter(ins);
+    position:absolute; left:0; top:6px; width:22px; height:22px; border-radius:50%;
+    background:var(--paper-2); border:1px solid var(--line-strong); color:var(--ink);
+    font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .os{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-weight:600; font-size:15px; margin:12px 0 2px; color:var(--ink); }
+
+  .caution li{ font-size:13px; color:var(--ink-soft); padding-left:18px; position:relative; margin:6px 0; list-style:none; }
+  .caution li::before{ content:"※"; position:absolute; left:0; color:var(--accent-deep); }
+
+  footer{ padding:34px 0 60px; text-align:center; color:#FBF7EE; font-size:12.5px; text-shadow:0 1px 2px rgba(80,50,20,.35); }
+  footer a{ color:#FFE7C9; }
+
+  /* 紹介ムービー：ボタン→モーダル再生（つくる手帖 本体と同じ方式） */
+  .movie-lead{ font-size:14.5px; color:var(--ink-soft); margin:0 0 14px; }
+  .vbtn{
+    display:inline-flex; align-items:center; gap:.5em;
+    padding:11px 20px; border-radius:999px; border:1px solid var(--green);
+    background:var(--green); color:#fff; text-decoration:none;
+    font-size:14px; font-weight:700; letter-spacing:.03em;
+  }
+  .vbtn:hover{ background:var(--accent-deep); border-color:var(--accent-deep); }
+  .vbtn .play{ font-size:.85em; }
+
+  .vmodal{ position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .vmodal[hidden]{ display:none; }
+  .vmodal-backdrop{ position:absolute; inset:0; background:rgba(20,15,8,.82); }
+  .vmodal-box{ position:relative; width:min(94vw,920px); display:flex; justify-content:center; }
+  .vmodal-video{ width:100%; max-height:82vh; background:#000; border-radius:8px; box-shadow:0 24px 60px rgba(0,0,0,.45); }
+  .vmodal-close{ position:absolute; top:-42px; right:-2px; background:transparent; border:0; color:#fff; font-size:30px; line-height:1; cursor:pointer; padding:6px 10px; z-index:2; }
+
+
+  /* ── 療育プログラム集 追加スタイル ── */
+  .filter{ display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 4px; }
+  .chip{ font-size:12px; font-weight:700; border-radius:999px; padding:5px 12px;
+    border:1.5px solid var(--line-strong); background:#fff; color:var(--ink-soft);
+    cursor:pointer; letter-spacing:.03em; }
+  .chip.on{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .pcard{ background:var(--paper); border:1px solid var(--line); border-radius:8px;
+    padding:16px 16px 14px; margin:14px 0; }
+  .pcard.soon{ opacity:.72; border-style:dashed; }
+  .pcard .top{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .pcard .no{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-size:12px;
+    color:var(--muted); letter-spacing:.14em; }
+  .pcard .nm{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-weight:600;
+    font-size:18px; letter-spacing:.05em; }
+  .pcard .tag{ font-size:11px; font-weight:700; color:#fff; background:var(--green);
+    border-radius:999px; padding:1px 9px; letter-spacing:.03em; }
+  .pcard .tag.wip{ background:var(--muted); }
+  .pcard .lead{ font-size:13.5px; color:var(--ink-soft); margin:8px 0 10px; }
+  .meta{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .meta span{ font-size:11.5px; color:var(--ink-soft); background:var(--note);
+    border:1px solid var(--line); border-radius:5px; padding:2px 8px; }
+  .meta span b{ color:var(--accent-deep); font-weight:700; margin-right:4px; }
+
+  /* 詳細ページ */
+  table.t{ width:100%; border-collapse:collapse; margin:12px 0; font-size:13px; }
+  table.t th, table.t td{ border:1px solid var(--line); padding:7px 9px;
+    text-align:left; vertical-align:top; color:var(--ink-soft); }
+  table.t th{ background:var(--paper-2); color:var(--ink); font-weight:700; white-space:nowrap; }
+  table.t td b{ color:var(--ink); }
+  .wraptbl{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  h3.sub{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-weight:600;
+    font-size:16px; margin:20px 0 6px; color:var(--ink);
+    border-bottom:1px dashed var(--line-strong); padding-bottom:4px; }
+  ul.dot{ list-style:none; margin:6px 0 6px 2px; }
+  ul.dot li{ font-size:13.5px; color:var(--ink-soft); padding-left:16px;
+    position:relative; margin:4px 0; }
+  ul.dot li::before{ content:"・"; position:absolute; left:0; color:var(--accent-deep); font-weight:700; }
+  ul.check{ list-style:none; margin:6px 0; }
+  ul.check li{ font-size:13.5px; color:var(--ink-soft); padding-left:22px;
+    position:relative; margin:5px 0; }
+  ul.check li::before{ content:"☐"; position:absolute; left:0; color:var(--accent-deep); font-weight:700; }
+  .callout{ background:#FFF6EF; border:1px solid #E8C6AE; border-left:4px solid var(--accent);
+    border-radius:6px; padding:12px 14px; margin:14px 0; font-size:13.5px; color:var(--ink-soft); }
+  .callout b{ color:var(--accent-deep); }
+  .copybox{ background:var(--note); border:1px solid var(--line); border-radius:6px;
+    padding:12px 14px; margin:10px 0; font-size:13.5px; color:var(--ink-soft); white-space:pre-wrap; }
+  .cbtn{ display:inline-block; font-size:12.5px; font-weight:700; border-radius:8px;
+    padding:7px 14px; border:1.5px solid var(--line-strong); background:#fff;
+    color:var(--ink); cursor:pointer; letter-spacing:.03em; }
+  .cbtn:hover{ border-color:var(--accent); color:var(--accent-deep); }
+  .cbtn.done{ background:var(--green); color:#fff; border-color:var(--green); }
+  .toc{ display:flex; flex-wrap:wrap; gap:6px; }
+  .toc a{ font-size:12.5px; text-decoration:none; color:var(--ink-soft);
+    background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:5px 11px; }
+  .toc a:hover{ border-color:var(--accent); color:var(--accent-deep); }
+  figure.info{ margin:14px 0 4px; text-align:center; }
+  figure.info img{ width:100%; max-width:560px; height:auto; border:1px solid var(--line);
+    border-radius:8px; box-shadow:0 4px 12px rgba(60,40,15,.18); background:#fff; }
+  figure.info figcaption{ font-size:12px; color:var(--muted); margin-top:8px; }
+  .backlink{ display:inline-block; margin-top:6px; font-size:13px; color:var(--accent-deep);
+    text-decoration:none; font-weight:700; }
+
+</style>
+<style>
+  /* ── 正直ジャンケン ミニゲーム ── */
+  .game{ background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:16px 14px; margin-top:12px; }
+  .gopts{ display:flex; flex-wrap:wrap; gap:8px 16px; margin:0 2px 4px; font-size:13px; color:var(--ink-soft); align-items:center; }
+  .gopts .grp{ display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
+  .gopts .lb{ font-weight:700; color:var(--ink); margin-right:2px; }
+  .seg{ font-size:12.5px; font-weight:700; border-radius:999px; padding:5px 11px; cursor:pointer;
+    border:1.5px solid var(--line-strong); background:#fff; color:var(--ink-soft); }
+  .seg.on{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .gopts label{ display:flex; align-items:center; gap:6px; cursor:pointer; }
+  .gopts input{ width:18px; height:18px; accent-color:var(--accent); }
+  .stage{ background:var(--note); border:1px dashed var(--line-strong); border-radius:10px;
+    margin-top:12px; padding:14px 8px; text-align:center; min-height:330px; }
+  .gmsg{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-weight:600; font-size:20px;
+    letter-spacing:.05em; color:var(--ink); min-height:1.6em; }
+  .gsub{ font-size:13px; color:var(--muted); min-height:1.8em; }
+  .timer{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-size:30px; color:var(--accent-deep); font-weight:600; }
+  .duel{ display:flex; justify-content:center; align-items:flex-start; gap:8px; margin:8px 0; }
+  .side{ width:118px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:6px 4px 8px; }
+  .side.me{ border-color:var(--accent); }
+  .side.win{ box-shadow:0 0 0 3px rgba(194,96,58,.35); }
+  .side .who{ font-size:12px; color:var(--ink); font-weight:700; letter-spacing:.04em; }
+  .side .pt{ font-size:11.5px; color:var(--muted); }
+  .side .pt b{ color:var(--accent-deep); font-size:15px; }
+  .side .decl{ font-size:11.5px; color:var(--ink-soft); margin-top:4px; min-height:1.7em; }
+  .side .decl span{ display:inline-block; border:1.5px dashed var(--line-strong); border-radius:6px; padding:0 6px; background:var(--note); }
+  .side .hand{ font-size:46px; line-height:1.2; height:58px; }
+  .side .tag{ font-size:11.5px; font-weight:700; min-height:1.6em; }
+  .side .tag.h{ color:var(--green); } .side .tag.l{ color:var(--accent-deep); }
+  .side .say{ font-size:11.5px; color:var(--ink-soft); min-height:3.2em; line-height:1.5; }
+  .hands{ display:flex; justify-content:center; gap:10px; margin-top:8px; }
+  .hbtn{ width:88px; height:88px; border-radius:16px; border:2px solid var(--line-strong); background:#fff;
+    font-size:42px; line-height:1; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    box-shadow:0 3px 0 var(--line-strong); touch-action:manipulation; }
+  .hbtn span{ font-size:12px; font-weight:700; color:var(--ink-soft); margin-top:4px; }
+  .hbtn:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--line-strong); }
+  .hbtn:disabled{ opacity:.3; cursor:default; }
+  .hbtn.mark{ border-color:var(--green); box-shadow:0 3px 0 var(--green); }
+  .row{ display:flex; justify-content:center; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .row[hidden]{ display:none; }
+  .sbtn{ padding:10px 14px; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer;
+    border:2px solid var(--line-strong); background:#fff; color:var(--ink); touch-action:manipulation; }
+  .sbtn.p{ background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 2px 0 var(--accent-deep); }
+  .gbar{ display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:8px; flex-wrap:wrap; }
+  .rinfo{ font-size:13px; color:var(--ink-soft); }
+  .gstart{ font-size:15px; font-weight:700; border-radius:999px; padding:10px 24px; border:0; cursor:pointer;
+    background:var(--accent); color:#fff; box-shadow:0 2px 0 var(--accent-deep); }
+  .gstart:disabled{ opacity:.4; }
+  .pop{ animation:pop .35s ease-out; }
+  @keyframes pop{ 0%{ transform:scale(.6); opacity:.2 } 70%{ transform:scale(1.12) } 100%{ transform:scale(1); opacity:1 } }
+  .rule4{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0; }
+  @media(max-width:700px){ .rule4{ grid-template-columns:repeat(2,1fr); } }
+  .rule4 .r{ background:var(--paper); border:1px dashed var(--line-strong); border-radius:8px; padding:12px 8px; text-align:center; }
+  .rule4 .r .n{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; color:var(--accent-deep); font-size:13px; letter-spacing:.1em; }
+  .rule4 .r .t{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-weight:600; font-size:15px; margin:2px 0; }
+  .rule4 .r .d{ font-size:12px; color:var(--muted); line-height:1.7; }
+  table.t td.c, table.t th.c{ text-align:center; }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap site-inner">
+    <a class="brand" href="ryoiku.html">個別支援計画のたね</a>
+    <nav class="site-nav">
+      <a href="ouen-apps.html">業務応援アプリ</a>
+      <a href="ryoiku.html">個別支援計画のたね</a>
+      <a href="index.html">つくる手帖</a>
+    </nav>
+  </div>
+</header>
+
+<div class="head" id="top">
+  <div class="eyebrow">PROGRAM No.09</div>
+  <h1 class="mincho">正直ジャンケン</h1>
+  <p class="lede">出す手を宣言カードで先に見せ合い、1分間の「心の揺さぶり合い」のあとで本番。<br>宣言どおりに出しても、ウソをついてもかまいません。<br>ただし、<b>正直に勝ったほうが点数は高い</b>。相手の気持ちを読み、自分の作戦を言葉にするプログラムです。</p>
+</div>
+
+<main class="wrap">
+
+<!-- 目次 -->
+<section class="paper tilt-r">
+  <h2 class="sec mincho"><small>CONTENTS</small>もくじ</h2>
+  <div class="toc">
+    <a href="#overview">0 ルールと得点</a>
+    <a href="#play">やってみよう（タブレット版）</a>
+    <a href="#outline">1 プログラムの位置づけ</a>
+    <a href="#assess">2 アセスメント</a>
+    <a href="#steps">3 ステップ構成</a>
+    <a href="#group">4 小集団プログラム</a>
+    <a href="#care">5 個別の配慮</a>
+    <a href="#record">6 記録</a>
+    <a href="#plan">7 個別支援計画 記載例</a>
+    <a href="#parent">8 保護者への連絡文例</a>
+    <a href="#items">9 準備物</a>
+  </div>
+  <a class="backlink" href="ryoiku.html">‹ 個別支援計画のたね に戻る</a>
+</section>
+
+<!-- 0 ルール -->
+<section class="paper tilt-l" id="overview">
+  <h2 class="sec mincho"><small>OVERVIEW</small>正直ジャンケンのルールと得点（基本：3人対戦）</h2>
+  <div class="rule4">
+    <div class="r"><div class="n">1</div><div class="t">カードの配布</div><div class="d">ひとりに「グー」「チョキ」「パー」の宣言カード3枚</div></div>
+    <div class="r"><div class="n">2</div><div class="t">手の宣言</div><div class="d">「宣言ジャンケンポン！」で、次に出す予定の手のカードを全員同時に出す（勝ち負けなし）</div></div>
+    <div class="r"><div class="n">3</div><div class="t">心の揺さぶり合い</div><div class="d">1分間、言葉や表情で「本当にその手？」「裏切る？」を探り合う</div></div>
+    <div class="r"><div class="n">4</div><div class="t">本番のジャンケン</div><div class="d">「ジャンケンポン！」で実際の手。宣言どおりでも、宣言と違う手（ウソ）でもよい</div></div>
+  </div>
+  <div class="wraptbl">
+  <table class="t">
+    <tr><th>勝ち方</th><th class="c">2人勝ち（1人負け）</th><th class="c">1人勝ち（2人負け）※2倍</th></tr>
+    <tr><td><b>正直勝ち</b>（宣言と同じ手で勝つ）</td><td class="c"><b>3ポイント</b></td><td class="c"><b>6ポイント</b></td></tr>
+    <tr><td><b>ウソ勝ち</b>（宣言と違う手で勝つ）</td><td class="c"><b>2ポイント</b></td><td class="c"><b>4ポイント</b></td></tr>
+  </table>
+  </div>
+  <ul class="dot">
+    <li>全3戦（最大3ラウンド）。<b>先に6ポイントに到達した人</b>、または3戦終了時に最も得点が高い人の勝ち</li>
+    <li>同点のときは、それまでに<b>「正直な手」を出した回数が多い人</b>の勝ち</li>
+    <li>2人対戦のときは「1人勝ち（2倍）」をなくし、正直勝ち＝3点、ウソ勝ち＝2点（6点先取）</li>
+    <li>あいこのときは、宣言はそのままで本番の「ジャンケンポン」だけをやり直します（事業所での運用例）</li>
+  </ul>
+  <div class="links" style="margin-top:12px;">
+    <a class="lbtn doc" href="viewer.html?f=docs%2Fshoujiki-janken-rules.pdf&amp;t=%E6%AD%A3%E7%9B%B4%E3%82%B8%E3%83%A3%E3%83%B3%E3%82%B1%E3%83%B3%20%E3%83%AB%E3%83%BC%E3%83%AB%E3%82%B7%E3%83%BC%E3%83%88">📄 ルールシート（A4印刷用・切り取って使える宣言カード付き）</a>
+  </div>
+  <div class="callout"><b>このゲームの療育としての芯。</b><br>ウソが許されているのに、<b>正直に勝つほうが得</b>。「ウソをつくな」と言葉で教えるのではなく、正直さに価値があることを点数で体験します。同時に、相手の表情や言葉から「本当かな？」を推しはかる力、自分の作戦を決めて最後まで貫く力、そして勝ち負けを受け入れる力を使います。</div>
+</section>
+
+<!-- やってみよう -->
+<section class="paper tilt-r" id="play">
+  <h2 class="sec mincho"><small>PLAY</small>やってみよう（タブレット版）</h2>
+  <p class="body">ルールを覚える練習や、人数がそろわないときに。相手は「ロボA」「ロボB」です。<b>音は出ません</b>。記録は端末に残りません。</p>
+  <div class="game" id="game">
+    <div class="gopts">
+      <div class="grp"><span class="lb">人数</span>
+        <button class="seg on" data-k="n" data-v="3">3人</button><button class="seg" data-k="n" data-v="2">2人</button></div>
+      <div class="grp"><span class="lb">揺さぶり</span>
+        <button class="seg on" data-k="t" data-v="60">1分</button><button class="seg" data-k="t" data-v="30">30秒</button><button class="seg" data-k="t" data-v="0">なし</button></div>
+      <div class="grp"><span class="lb">ウソ</span>
+        <button class="seg on" data-k="l" data-v="1">あり</button><button class="seg" data-k="l" data-v="0">なし（S1・S2用）</button></div>
+      <label><input type="checkbox" id="optCalc"> 得点を自分で計算する</label>
+    </div>
+    <div class="stage">
+      <div class="gmsg" id="gmsg">設定をえらんで「はじめる」</div>
+      <div class="gsub" id="gsub">全3戦・6ポイント先取</div>
+      <div class="duel" id="duel"></div>
+      <div class="hands" id="hands">
+        <button class="hbtn" data-h="0" disabled>✊<span>グー</span></button>
+        <button class="hbtn" data-h="1" disabled>✌️<span>チョキ</span></button>
+        <button class="hbtn" data-h="2" disabled>✋<span>パー</span></button>
+      </div>
+      <div class="row" id="talk" hidden>
+        <button class="sbtn" data-q="ask">「ほんとに？」ときく</button>
+        <button class="sbtn" data-q="claim">「ぼくは正直だよ」</button>
+        <button class="sbtn p" data-q="end">揺さぶりおわり</button>
+      </div>
+      <div class="row" id="calc" hidden></div>
+    </div>
+    <div class="gbar">
+      <div class="rinfo" id="rinfo"></div>
+      <button class="gstart" id="gstart">はじめる</button>
+    </div>
+  </div>
+  <ul class="caution" style="margin-top:10px;">
+    <li>ロボたちは、正直に出すこともウソをつくこともあります。言葉だけでは分からないのが、このゲームのおもしろいところです。</li>
+    <li>主役は<b>対面の3人対戦</b>です。タブレットは、ルールの確認や得点計算の練習に使ってください。</li>
+  </ul>
+</section>
+
+<!-- 1 位置づけ -->
+<section class="paper tilt-l" id="outline">
+  <h2 class="sec mincho"><small>OUTLINE</small>1 プログラムの位置づけ</h2>
+  <div class="wraptbl">
+  <table class="t">
+    <tr><th>五領域</th><td><b>認知・行動</b>（ルールの保持・作戦を決めて貫く・得点の計算・見通し）／<b>言語・コミュニケーション</b>（揺さぶりの言葉を選ぶ・表情や言葉を読み取る・作戦の理由を説明する）／<b>人間関係・社会性</b>（相手の意図の推測・ゲームのルールとしてのウソと日常のウソの区別・勝ち負けの受容）</td></tr>
+    <tr><th>ねらい</th><td>相手の気持ちや意図を推しはかりながら、自分で作戦を決めて行動し、その結果（勝ち負け・得点）を受け入れる力を育てる。正直に行動することの価値を、体験を通して実感する</td></tr>
+    <tr><th>対象</th><td>小学校中学年〜中学生（ウソありの3人対戦は高学年以上を目安。低学年はS1〜S2のみ）</td></tr>
+    <tr><th>形態</th><td>小集団（3人1組＋支援者がジャッジ・得点係）15〜20分。個別は支援者と2人対戦で</td></tr>
+    <tr><th>頻度</th><td>週1〜2回 × 8週で1クール</td></tr>
+    <tr><th>場面</th><td>集団活動のゲームタイム／高学年・中高生グループのSST（ソーシャルスキルトレーニング）</td></tr>
+  </table>
+  </div>
+  <div class="callout"><b>このプログラムのいちばん大事な原則。</b><br>ゲームの中のウソは<b>「作戦」</b>であり、ルールで認められたものです。毎回の終わりに必ず<b>ふりかえり</b>を行い、「ゲームの外ではどうする？」まで話してから終えます。ふりかえりのないまま繰り返すことはしません。</div>
+</section>
+
+<!-- 2 アセスメント -->
+<section class="paper tilt-r" id="assess">
+  <h2 class="sec mincho"><small>ASSESSMENT</small>2 アセスメント（初回・4週ごと）</h2>
+
+  <h3 class="sub">2-1 いまの段階</h3>
+  <div class="wraptbl">
+  <table class="t">
+    <tr><th>段階</th><th>状態</th><th>見立て</th></tr>
+    <tr><td><b>S0</b></td><td>ジャンケンの勝ち負け、または3人のときの勝ち負けが判定できない</td><td>三すくみの理解の前段階</td></tr>
+    <tr><td><b>S1</b></td><td>宣言カードを出し、宣言どおりに出して、結果と得点が分かる（ウソなし・揺さぶりなし）</td><td>手順とルールの保持</td></tr>
+    <tr><td><b>S2</b></td><td>揺さぶりタイムで、相手に質問したり表情を見たりできる（手はまだ正直だけ）</td><td>やりとりの段階</td></tr>
+    <tr><td><b>S3</b></td><td>2人対戦で、正直とウソを自分で選んで出せる</td><td>作戦を立てる段階</td></tr>
+    <tr><td><b>S4</b></td><td>3人対戦の基本ルールで、最後まで参加できる</td><td>2人の相手を同時に読む段階</td></tr>
+    <tr><td><b>S5</b></td><td>ふりかえりで「なぜ正直（ウソ）にしたか」を説明でき、ゲームのウソと日常のウソを区別して話せる</td><td>メタ認知・社会的理解</td></tr>
+  </table>
+  </div>
+
+  <h3 class="sub">2-2 前提とふだんの様子のチェック</h3>
+  <ul class="check">
+    <li>3人ジャンケンで、勝った人・負けた人・あいこを判定できる</li>
+    <li>一桁の足し算ができる（得点の計算。できない場合は支援者が計算してよい）</li>
+    <li>1分間、相手とやりとりしながら待っていられる</li>
+    <li>冗談や「ふり」を、本気と区別して受け取れる</li>
+    <li>相手の表情（にやにや・真顔など）に気づける</li>
+    <li>負けたとき、泣く・怒る・やめるなどの崩れがある</li>
+    <li>「ウソ」という言葉に強く反応する、またはふだんからウソへの指摘を受けている</li>
+  </ul>
+  <div class="callout"><b>最後の2項目に当てはまる子は、慎重に。</b>負けへの崩れが大きい子はS1〜S2を長めに。「ウソ」に強い反応がある子は、S3以降で呼び方を<b>「作戦チェンジ」</b>に変えるなどの配慮を先に決めておきます（5節）。</div>
+</section>
+
+<!-- 3 ステップ -->
+<section class="paper tilt-l" id="steps">
+  <h2 class="sec mincho"><small>STEPS</small>3 ステップ構成</h2>
+
+  <h3 class="sub">準備期（1週）— 3人ジャンケンと得点表</h3>
+  <ul class="dot">
+    <li>3人でふつうのジャンケン。「勝った人はだれ？」「何人勝ち？」を毎回声に出して確かめる</li>
+    <li>得点表（0節の表）を拡大して掲示し、「正直に1人で勝ったら？」「ウソで2人勝ちなら？」とクイズにする</li>
+  </ul>
+
+  <h3 class="sub">S1（1〜2週）— 正直だけの正直ジャンケン</h3>
+  <ul class="dot">
+    <li>「宣言ジャンケンポン！」で宣言カード → <b>揺さぶりなし</b> → 本番は<b>宣言どおりだけ</b></li>
+    <li>宣言の時点で結果がすべて分かるので、「出す前に、だれが勝つか予想しよう」と見通しを立てる練習にする</li>
+    <li>得点を自分で計算し、得点表に記入する（タブレット版：ウソ「なし」・揺さぶり「なし」）</li>
+  </ul>
+
+  <h3 class="sub">S2（1〜2週）— 揺さぶりタイムを入れる（手は正直だけ）</h3>
+  <ul class="dot">
+    <li>30秒から始める。言ってよいことは<b>「ほんとに〇〇？」と聞く・答える・表情で返す</b>の3つ</li>
+    <li>支援者が見本を見せる：「ほんとにパー？」「さあ、どうでしょう（にっこり）」</li>
+    <li>相手の顔を見て話せたこと、質問できたことを認める</li>
+  </ul>
+
+  <h3 class="sub">S3（2週）— ウソありの2人対戦</h3>
+  <ul class="dot">
+    <li>支援者と2人対戦（正直勝ち3点・ウソ勝ち2点・6点先取）</li>
+    <li>ウソが成功しても、「ウソ勝ちは2点、正直勝ちなら3点だったね」と<b>点数の差を一緒に確かめる</b></li>
+    <li>本番の手は<b>伏せたカードで出して同時にめくる</b>と、後出しの疑いが生まれない</li>
+  </ul>
+
+  <h3 class="sub">S4（2週〜）— 3人対戦（基本ルール）</h3>
+  <ul class="dot">
+    <li>ルールシートどおりの3人対戦。1人勝ちは2倍になるので、<b>相手2人の宣言と表情を同時に読む</b>必要がある</li>
+    <li>揺さぶりタイムは1分。支援者はジャッジ兼得点係として横につく</li>
+  </ul>
+
+  <h3 class="sub">S5（毎回の終わり）— ふりかえり（5分）</h3>
+  <ul class="dot">
+    <li>「どうして正直（ウソ）にしたの？」「相手のどこを見て決めた？」を<b>ひとりずつ言葉にする</b></li>
+    <li>「正直な手は何回出した？」「正直で勝ったときと、ウソで勝ったとき、どっちがうれしかった？」</li>
+    <li>最後に「<b>ゲームのウソはルールの中の作戦。ゲームの外では？</b>」を確認して終える</li>
+  </ul>
+</section>
+
+<!-- 4 小集団 -->
+<section class="paper tilt-r" id="group">
+  <h2 class="sec mincho"><small>GROUP</small>4 小集団プログラム（15〜20分）</h2>
+  <div class="wraptbl">
+  <table class="t">
+    <tr><th>進め方</th><th>内容</th><th>配慮</th></tr>
+    <tr><td>3人1組の対戦</td><td>ルールシートどおりに全3戦。支援者がジャッジ・タイマー・得点係</td><td>得点表を机の中央に置き、全員に見えるようにする</td></tr>
+    <tr><td>4人以上のとき</td><td>3人が対戦し、残りは「だれがウソをつくか」を予想する観客。1試合ごとに交代</td><td>観客も予想が当たったら拍手。待つ時間に役割をもたせる</td></tr>
+    <tr><td>揺さぶりのことばルール</td><td>始める前に「言っていいこと・だめなこと」を全員で確認して掲示</td><td>悪口・大声・体にさわる・相手のカードをのぞくは禁止</td></tr>
+    <tr><td>ふりかえりタイム</td><td>試合後に1人ずつ「作戦とその理由」を発表</td><td>勝った人からではなく、<b>正直な手の回数が多かった人から</b>発表</td></tr>
+  </table>
+  </div>
+  <div class="callout">揺さぶりタイムは盛り上がりやすく、興奮が高まりすぎることがあります。<b>タイマーを全員に見える場所に置き</b>、時間になったら支援者が「揺さぶりおわり、手をひざに」と声をかけてから本番に入ります。</div>
+</section>
+
+<!-- 5 配慮 -->
+<section class="paper tilt-l" id="care">
+  <h2 class="sec mincho"><small>CARE</small>5 個別の配慮</h2>
+  <div class="wraptbl">
+  <table class="t">
+    <tr><th>状態像</th><th>配慮</th></tr>
+    <tr><td><b>ことばを字義どおりに受け取る（ASD傾向）</b></td><td>「ウソをついてもいい」がルールの混乱を招くことがある。S1・S2にとどめるか、<b>「作戦チェンジ」</b>と呼び替える。「ゲームの中だけ」を絵カードで示す</td></tr>
+    <tr><td><b>負けへの強い不安・かんしゃく</b></td><td>S1（結果が事前に分かる）を長めに。負けても正直な手の回数は残ることを伝える。崩れたら休憩コーナーへ。<b>戻ってこられたことを認める</b></td></tr>
+    <tr><td><b>衝動性が高い（ADHD傾向）</b></td><td>揺さぶりタイムは30秒に。本番の手は伏せたカードで出す。「手をひざに」を合図にしてから「ジャンケンポン」</td></tr>
+    <tr><td><b>相手の表情を読むのが難しい</b></td><td>揺さぶりは「質問して答えを聞く」だけでよい。表情を読めなくても、ゲームに参加できていることを評価する</td></tr>
+    <tr><td><b>ふだんウソを指摘されることが多い</b></td><td>このゲームを「ウソの練習」と受け取らないよう、正直勝ちが高得点である点を強調し、<b>正直な手を出した回数を毎回ほめる</b>。保護者にも事前に趣旨を伝える（8節）</td></tr>
+    <tr><td><b>計算が苦手</b></td><td>得点表を指さして答える形でよい。得点係は支援者が担当してかまわない</td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- 6 記録 -->
+<section class="paper tilt-r" id="record">
+  <h2 class="sec mincho"><small>RECORD</small>6 記録</h2>
+  <p class="body">支援きろく帖の「活動・様子」欄に貼り付けて使えます。</p>
+  <div class="copybox" id="txtRecord">【正直ジャンケン記録】
+実施日：　　年　　月　　日／担当：
+段階　：S0・S1・S2・S3・S4・S5
+形態　：2人対戦・3人対戦（観客　　人）
+本番で出した回数：　　回（うち正直な手　　回／ウソ　　回）
+揺さぶりタイム：質問した・答えた・表情で返した・発言なし
+得点の計算：自分で・指さしで・支援者が
+結果：　　点（　　位）
+負けたあとの様子：落ち着いて参加・一時崩れて立て直し（約　　分）・離脱
+ふりかえりでの発言（作戦の理由）：
+様子・特記：
+次回の目標：</div>
+  <button class="cbtn" data-copy="txtRecord">📋 記録テンプレートをコピー</button>
+</section>
+
+<!-- 7 計画記載例 -->
+<section class="paper tilt-l" id="plan">
+  <h2 class="sec mincho"><small>PLAN</small>7 個別支援計画 記載例</h2>
+  <p class="body">そのままではなく、<b>お子さんの実際の姿と、本人・保護者の意向</b>に合わせて書き直してからお使いください。</p>
+  <div class="copybox" id="txtPlan">【長期目標（6か月）】
+友だちとのルールのある遊びの中で、相手の気持ちや意図を考えながら自分の行動を選び、勝ち負けの結果を受け入れて最後まで参加することができる。
+
+【短期目標（3か月）】
+正直ジャンケン（出す手を宣言してから行うジャンケンゲーム）の3人対戦に最後まで参加し、試合後のふりかえりで「どうしてその手を選んだか」を自分の言葉で1つ以上説明することができる。
+
+【支援内容】
+週1〜2回、小集団活動の中で15〜20分程度、正直ジャンケンを実施する。宣言どおりに出すだけの段階から始め、揺さぶりタイム（言葉や表情でのやりとり）、ウソありの2人対戦、3人対戦へと段階的に進める。正直に勝つほうが得点が高いルールを通して、正直に行動することの価値を体験できるようにする。揺さぶりの際の言葉のルールを事前に掲示し、毎回の終わりにふりかえりを行い、ゲームの中の作戦と日常生活でのウソとの違いを確認する。
+
+【本人・家族の意向】
+（　本人：　　　　　　　　　　　　　　　　　）
+（　保護者：　　　　　　　　　　　　　　　　）</div>
+  <button class="cbtn" data-copy="txtPlan">📋 計画の文例をコピー</button>
+</section>
+
+<!-- 8 保護者 -->
+<section class="paper tilt-r" id="parent">
+  <h2 class="sec mincho"><small>FOR PARENTS</small>8 保護者への連絡文例</h2>
+  <p class="body">ウソが出てくるゲームなので、<b>始める前に</b>趣旨をお伝えしておくと安心です。</p>
+  <div class="copybox" id="txtParent">いつもお世話になっております。
+
+事業所で取り組んでいる「正直ジャンケン」というゲームについてお知らせします。出す手を先にカードで宣言してから行うジャンケンで、本番では宣言と違う手を出す（ゲームの中の作戦としての「ウソ」）こともできます。ただし、宣言どおりに正直に勝ったほうが点数が高くなるルールです。
+
+ウソのつき方を教えているわけではありません。相手の表情や言葉から気持ちを考えること、自分で作戦を決めること、勝ち負けを受け入れることを、遊びの中で練習しています。毎回の終わりには「ゲームの中の作戦」と「ふだんの生活でのウソ」は違う、ということを必ず確認しています。
+
+今日の〇〇さんは、3回のうち2回、正直な手を出していました。ふりかえりでは「〇〇くんがにやにやしていたから、ウソだと思った」と、相手をよく見て考えた理由を話してくれました。
+
+ご家庭で話題になったときは、勝ち負けよりも「正直に出せたね」「よく相手を見て考えたね」と声をかけていただけると、事業所での取り組みとつながります。</div>
+  <button class="cbtn" data-copy="txtParent">📋 連絡文例をコピー</button>
+  <div class="callout"><b>ご家庭にお願いすることは、ひとつだけで十分です。</b>「正直にできたことをほめる」。家でこのゲームを練習させてください、とはお願いしません。</div>
+</section>
+
+<!-- 9 準備物 -->
+<section class="paper tilt-l" id="items">
+  <h2 class="sec mincho"><small>ITEMS</small>9 準備物</h2>
+  <ul class="dot">
+    <li>ルールシートと宣言カード（グー・チョキ・パー／ひとり3枚・人数分）— 0節のPDFを印刷して切り取る</li>
+    <li>本番用の伏せカード（宣言カードと別の色で、ひとり3枚）— 同時に出して後出しを防ぐ</li>
+    <li>得点表（拡大した得点ルール表と、3戦分の記入欄）</li>
+    <li>タイマー（全員に見える大きさのもの・1分／30秒）</li>
+    <li>「揺さぶりのことばルール」の掲示（言っていいこと・だめなこと）</li>
+    <li>「ゲームの中だけ」を示す絵カード（字義どおりに受け取る子へ）</li>
+    <li>タブレット（このページの「やってみよう」を使う場合）</li>
+    <li>休憩コーナー（気持ちを立て直す場所）</li>
+  </ul>
+  <a class="backlink" href="ryoiku.html">‹ 個別支援計画のたね に戻る</a>
+</section>
+
+</main>
+
+
+<script>
+'use strict';
+document.querySelectorAll('.cbtn[data-copy]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var el = document.getElementById(b.getAttribute('data-copy'));
+    if(!el) return;
+    var t = el.innerText;
+    var done = function(){
+      var o = b.textContent;
+      b.textContent = '✓ コピーしました';
+      b.classList.add('done');
+      setTimeout(function(){ b.textContent = o; b.classList.remove('done'); }, 1600);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(done, function(){ fallback(t, done); });
+    } else { fallback(t, done); }
+  });
+});
+function fallback(t, done){
+  var ta = document.createElement('textarea');
+  ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ alert('コピーできませんでした。長押しで選択してください。'); }
+  document.body.removeChild(ta);
+}
+
+/* ===== 正直ジャンケン（ルールシート準拠）ミニゲーム ===== */
+var SJ = (function(){
+  var EMO = ['✊','✌️','✋'], NM = ['グー','チョキ','パー'];
+  var MAXR = 3, GOAL = 6;
+  function beats(a,b){ return (a+1)%3===b; }      // グー0→チョキ1→パー2→グー0
+  function winHand(x){ return (x+2)%3; }          // x に勝つ手
+
+  // ── 得点計算（純粋関数：テスト用に公開） ──
+  // hands, decls: 各プレイヤーの手と宣言。返り値 {aiko:bool, winners:[idx], pts:[...]}
+  function score(hands, decls){
+    var n = hands.length, pts = [], i;
+    for(i=0;i<n;i++) pts.push(0);
+    var kinds = hands.filter(function(h,j){ return hands.indexOf(h)===j; });
+    if(kinds.length !== 2) return { aiko:true, winners:[], pts:pts };
+    var wh = beats(kinds[0],kinds[1]) ? kinds[0] : kinds[1];
+    var winners = [];
+    for(i=0;i<n;i++) if(hands[i]===wh) winners.push(i);
+    var mult = (n===3 && winners.length===1) ? 2 : 1;
+    winners.forEach(function(w){ pts[w] = (hands[w]===decls[w] ? 3 : 2) * mult; });
+    return { aiko:false, winners:winners, pts:pts };
+  }
+  // 最終順位：得点 → 正直な手の回数
+  function ranking(ps){
+    var idx = ps.map(function(p,i){ return i; });
+    idx.sort(function(a,b){ return (ps[b].score-ps[a].score) || (ps[b].honest-ps[a].honest); });
+    var top = ps[idx[0]];
+    var tops = idx.filter(function(i){ return ps[i].score===top.score && ps[i].honest===top.honest; });
+    return { order:idx, tops:tops };
+  }
+
+  var $ = function(id){ return document.getElementById(id); };
+  if(!$('game')) return { score:score, ranking:ranking };
+
+  var cfg = { n:3, t:60, l:1 };
+  var P = [], round = 0, phase = 'idle', timers = [], tick = null, left = 0;
+  var hb = Array.prototype.slice.call(document.querySelectorAll('#hands .hbtn'));
+
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+  function clearT(){ timers.forEach(clearTimeout); timers = []; if(tick){ clearInterval(tick); tick=null; } }
+  function msg(a,b){ $('gmsg').textContent = a; $('gsub').innerHTML = b || ''; }
+  function setHands(on, only){
+    hb.forEach(function(b,i){ b.disabled = !on || (only!=null && only!==i); b.classList.toggle('mark', only===i); });
+  }
+  function rnd(a){ return a[Math.floor(Math.random()*a.length)]; }
+
+  document.querySelectorAll('#game .seg').forEach(function(b){
+    b.addEventListener('click', function(){
+      var k = b.getAttribute('data-k');
+      document.querySelectorAll('#game .seg[data-k="'+k+'"]').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on'); cfg[k] = +b.getAttribute('data-v'); reset();
+    });
+  });
+  $('optCalc').addEventListener('change', reset);
+
+  function makePlayers(){
+    P = [{ name:'あなた', me:true }, { name:'ロボA' }];
+    if(cfg.n===3) P.push({ name:'ロボB' });
+    P.forEach(function(p){ p.score=0; p.honest=0; p.decl=-1; p.hand=-1; p.say=''; p.tag=''; p.win=false;
+      p.trust = 0.45 + Math.random()*0.3; });   // ロボの正直度（ゲームごとに少し変わる）
+  }
+  function render(){
+    $('duel').innerHTML = P.map(function(p){
+      return '<div class="side'+(p.me?' me':'')+(p.win?' win':'')+'">'
+        + '<div class="who">'+p.name+'</div>'
+        + '<div class="pt"><b>'+p.score+'</b> 点 ／ 正直 '+p.honest+'回</div>'
+        + '<div class="decl">'+(p.decl>=0 ? '<span>宣言 '+EMO[p.decl]+' '+NM[p.decl]+'</span>' : '')+'</div>'
+        + '<div class="hand">'+(p.hand>=0 ? EMO[p.hand] : (p.me?'🙂':'🤖'))+'</div>'
+        + '<div class="tag '+(p.tag==='正直'?'h':'l')+'">'+p.tag+'</div>'
+        + '<div class="say">'+(p.say?'「'+p.say+'」':'')+'</div>'
+        + '</div>';
+    }).join('');
+  }
+  function rinfo(){ $('rinfo').textContent = round ? ('第'+round+'戦 ／ 全'+MAXR+'戦・'+GOAL+'点先取'+(cfg.n===3?'（1人勝ちは2倍）':'')) : ''; }
+
+  function reset(){
+    clearT(); phase='idle'; round=0; makePlayers(); render(); rinfo();
+    setHands(false); $('talk').hidden = true; $('calc').hidden = true;
+    $('gstart').disabled=false; $('gstart').textContent='はじめる';
+    msg('設定をえらんで「はじめる」', '全'+MAXR+'戦・'+GOAL+'点先取');
+  }
+
+  $('gstart').addEventListener('click', function(){
+    clearT(); makePlayers(); round=0; $('gstart').disabled=true; nextRound();
+  });
+
+  function clearRound(){ P.forEach(function(p){ p.decl=-1; p.hand=-1; p.say=''; p.tag=''; p.win=false; }); }
+
+  function nextRound(){
+    round++; rinfo(); clearRound(); render();
+    phase='declare'; setHands(true);
+    msg('宣言カードをえらぼう', '次に出す予定の手です（ここでの勝ち負けはありません）');
+  }
+
+  hb.forEach(function(b){
+    b.addEventListener('click', function(){
+      var h = +b.getAttribute('data-h');
+      if(phase==='declare'){
+        P[0].decl = h;
+        for(var i=1;i<P.length;i++) P[i].decl = Math.floor(Math.random()*3);
+        setHands(false); phase='wait';
+        msg('宣言ジャンケン…', '');
+        later(function(){ msg('ポン！ 全員の宣言', ''); render(); later(startTalk, 900); }, 700);
+        return;
+      }
+      if(phase==='shoot'){
+        P[0].hand = h; setHands(false); phase='wait';
+        robotsChoose();
+        msg('ジャンケン…', '');
+        later(reveal, 800);
+      }
+    });
+  });
+
+  var LINES_TRUE = ['ほんとに{d}を出すよ','{d}、信じてね','ぼくは正直者だよ','うそはつかないよ'];
+  var LINES_MIX  = ['どうしようかな〜','へへへ…','さあ、どうでしょう','あなたはほんとに{y}？','{y}かあ…ふーん','まよってきた…'];
+  function line(p, list){ return rnd(list).replace('{d}',NM[p.decl]).replace('{y}',NM[P[0].decl]); }
+  function robotsTalk(){
+    var r = 1 + Math.floor(Math.random()*(P.length-1));
+    P[r].say = line(P[r], Math.random()<0.5 ? LINES_TRUE : LINES_MIX); render();
+  }
+
+  function startTalk(){
+    if(cfg.t===0){ startShoot(); return; }
+    phase='talk'; left = cfg.t; $('talk').hidden = false;
+    var sub = cfg.l ? '「本当にその手を出すの？」ことばや表情で探り合おう' : '今回は宣言どおりに出すルール。相手に質問してみよう';
+    msg('心の揺さぶり合いタイム', '<span class="timer" id="tmr">'+left+'</span> 秒<br>'+sub);
+    robotsTalk();
+    tick = setInterval(function(){
+      left--; var t = $('tmr'); if(t) t.textContent = left;
+      if(left>0 && left % 7 === 0) robotsTalk();
+      if(left<=0) endTalk();
+    }, 1000);
+  }
+  function endTalk(){
+    if(phase!=='talk') return;
+    if(tick){ clearInterval(tick); tick=null; }
+    $('talk').hidden = true; startShoot();
+  }
+  document.querySelectorAll('#talk .sbtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(phase!=='talk') return;
+      var q = b.getAttribute('data-q');
+      if(q==='end'){ endTalk(); return; }
+      if(q==='ask'){
+        P[0].say = 'ほんとに？';
+        for(var i=1;i<P.length;i++) P[i].say = rnd(['うん、ほんとだよ','ひみつ','どうかなあ','あなたこそ、ほんと？','もちろん'+NM[P[i].decl]+'！']);
+      } else {
+        P[0].say = 'ぼくは正直だよ';
+        var r = 1 + Math.floor(Math.random()*(P.length-1));
+        P[r].say = rnd(['ほんとかなあ','じゃあ、ぼくも正直に','あやしい…','信じるよ']);
+      }
+      render();
+    });
+  });
+
+  function startShoot(){
+    phase='shoot';
+    if(cfg.l){ setHands(true); msg('本番！ 出す手をえらぼう', '宣言どおり（正直）でも、ちがう手（ウソ）でもいいよ'); }
+    else { setHands(true, P[0].decl); msg('本番！ 宣言した手をタップ', '今回は宣言どおりに出すルールです'); }
+  }
+
+  function robotsChoose(){
+    for(var i=1;i<P.length;i++){
+      var p = P[i];
+      if(!cfg.l || Math.random() < p.trust){ p.hand = p.decl; continue; }
+      // ウソ：ほかの人の宣言のうち一番多い手に勝つ手（自分の宣言と同じなら別の手）
+      var cnt=[0,0,0];
+      P.forEach(function(o,j){ if(j!==i) cnt[o.decl]++; });
+      var target = cnt.indexOf(Math.max.apply(null,cnt));
+      var h = winHand(target);
+      if(h===p.decl) h = (p.decl + 1 + Math.floor(Math.random()*2)) % 3;
+      p.hand = h;
+    }
+  }
+
+  function reveal(){
+    msg('ポン！', '');
+    P.forEach(function(p){ p.tag = (p.hand===p.decl) ? '正直' : 'ウソ'; if(p.hand===p.decl) p.honest++; p.say=''; });
+    var r = score(P.map(function(p){return p.hand;}), P.map(function(p){return p.decl;}));
+    render();
+    if(r.aiko){
+      later(function(){
+        msg('あいこ！', '宣言はそのまま。もういちど本番の「ジャンケンポン」');
+        later(function(){ P.forEach(function(p){ p.hand=-1; p.tag=''; }); render(); startShoot(); }, 1600);
+      }, 900);
+      return;
+    }
+    r.winners.forEach(function(w){ P[w].win = true; });
+    var kind = (cfg.n===3) ? (r.winners.length===1 ? '1人勝ち' : '2人勝ち') : '';
+    var text = r.winners.map(function(w){
+      return P[w].name+'：'+(P[w].hand===P[w].decl?'正直勝ち':'ウソ勝ち')+' ＋'+r.pts[w];
+    }).join('　');
+    later(function(){
+      render();
+      if($('optCalc').checked && r.pts[0]>0){ askCalc(r, kind, text); }
+      else { applyPts(r); msg((kind?kind+'！ ':'')+(r.pts[0]>0?'あなたの勝ち':'こんどは負け'), text); later(afterRound, 2200); }
+    }, 900);
+  }
+
+  function askCalc(r, kind, text){
+    phase='calc';
+    msg('あなたは'+(P[0].hand===P[0].decl?'正直勝ち':'ウソ勝ち')+(kind?'・'+kind:''), 'なん点もらえるかな？');
+    var c = $('calc'); c.innerHTML = [2,3,4,6].map(function(v){ return '<button class="sbtn" data-v="'+v+'">'+v+'点</button>'; }).join('');
+    c.hidden = false;
+    Array.prototype.forEach.call(c.querySelectorAll('.sbtn'), function(b){
+      b.addEventListener('click', function(){
+        if(phase!=='calc') return;
+        if(+b.getAttribute('data-v')===r.pts[0]){
+          c.hidden = true; phase='wait'; applyPts(r);
+          msg('正解！ '+r.pts[0]+'点', text); later(afterRound, 2200);
+        } else {
+          $('gsub').textContent = 'もういちど。正直勝ちは3点、ウソ勝ちは2点'+(cfg.n===3?'。1人勝ちなら2倍だよ':'');
+        }
+      });
+    });
+  }
+
+  function applyPts(r){ r.pts.forEach(function(v,i){ P[i].score += v; }); render(); }
+
+  function afterRound(){
+    var reached = P.some(function(p){ return p.score>=GOAL; });
+    if(reached || round>=MAXR){ finish(reached); return; }
+    nextRound();
+  }
+
+  function finish(reached){
+    phase='idle'; setHands(false); clearRound();
+    var rk = ranking(P);
+    rk.tops.forEach(function(i){ P[i].win = true; });
+    render();
+    var sameScore = P.filter(function(p){ return p.score===P[rk.order[0]].score; }).length > 1;
+    var head;
+    if(rk.tops.length>1) head = '引き分け（'+rk.tops.map(function(i){return P[i].name;}).join('・')+'）';
+    else head = P[rk.tops[0]].name+'の勝ち！';
+    var why = reached ? GOAL+'点に到達' : MAXR+'戦終了';
+    if(sameScore && rk.tops.length===1) why += '・同点のため正直な手の回数で決定';
+    msg(head, why+'<br>あなたが正直な手を出したのは <b>'+P[0].honest+'回</b>。どうしてその作戦にしたのか、話してみよう');
+    $('gstart').disabled=false; $('gstart').textContent='もういちど';
+  }
+
+  reset();
+  return { score:score, ranking:ranking };
+})();
+</script>
+
+<footer>
+  <div>つくる手帖 — 自分でつくる、小さな道具たち</div>
+  <div style="margin-top:6px;"><a href="ryoiku.html">個別支援計画のたね へ</a>　<a href="ouen.html">放課後デイ応援帖へ</a></div>
+</footer>
+</body>
+</html>
