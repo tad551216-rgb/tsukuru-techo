@@ -112,7 +112,7 @@
   // 戻る: 履歴があれば戻る、無ければ一覧へ
   document.getElementById("back").addEventListener("click", function(){
     if (history.length > 1) history.back();
-    else location.href = "index.html#apps";
+    else location.href = "index.html#shelf";
   });
 
   // 安全のため docs/◯◯.pdf 形式のみ許可
@@ -137,7 +137,7 @@
   }
 
   if (!safe){
-    fail('<span class="em">PDFを表示できませんでした</span>リンクが正しくありません。<br><a href="index.html#apps">一覧にもどる</a>');
+    fail('<span class="em">PDFを表示できませんでした</span>リンクが正しくありません。<br><a href="index.html#shelf">一覧にもどる</a>');
     return;
   }
 
